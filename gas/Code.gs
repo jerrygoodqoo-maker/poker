@@ -16,12 +16,12 @@
  * ===================================================================== */
 
 // 防止被別人大量拿去用：超過就暫時拒絕（數字可自行調整）
-const LIMIT_PER_MINUTE = 20;
-const LIMIT_PER_DAY = 800;
+const LIMIT_PER_MINUTE = 60;
+const LIMIT_PER_DAY = 2000;
 
 const UPSTREAM = {
   gemini:     { origin: 'https://generativelanguage.googleapis.com', prop: 'GEMINI_KEY', google: true,
-                paths: [/^\/v1beta\/models$/, /^\/v1beta\/models\/[\w.\-]+:generateContent$/] },
+                paths: [/^\/v1beta\/models$/, /^\/v1beta\/models\/[\w.\-]+:(generateContent|embedContent|batchEmbedContents)$/] },
   groq:       { origin: 'https://api.groq.com',     prop: 'GROQ_KEY',       paths: [/^\/openai\/v1\/(chat\/completions|models)$/] },
   openrouter: { origin: 'https://openrouter.ai',    prop: 'OPENROUTER_KEY', paths: [/^\/api\/v1\/(chat\/completions|models)$/] },
   deepseek:   { origin: 'https://api.deepseek.com', prop: 'DEEPSEEK_KEY',   paths: [/^\/(chat\/completions|models)$/] },
