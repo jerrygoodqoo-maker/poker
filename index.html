@@ -2,139 +2,345 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#15201b">
 <title>小撲 · 德撲策略教練</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0e1512;--panel:#15201b;--line:#25362e;--text:#e8efe9;--mute:#8fa598;--gold:#d9b45a;--me:#1f3a2e;--bot:#1a2621}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f4ef;--panel:#fff;--line:#d5ddd5;--text:#1b2a22;--mute:#5d7064;--gold:#9a7416;--me:#dcecdf;--bot:#fff;color-scheme:light}}
+:root{
+  --felt:#0d3b2c;--felt2:#082519;--bg:#06140e;
+  --panel:rgba(10,28,20,.82);--panel-solid:#0c2018;
+  --line:rgba(217,180,90,.16);--line2:rgba(255,255,255,.07);
+  --text:#ecf2ec;--mute:#93ab9d;
+  --gold:#e2bd62;--gold2:#b8902f;--gold-soft:rgba(226,189,98,.12);
+  --me:linear-gradient(135deg,#d8b35a,#b88f2e);--me-text:#1a1405;
+  --bot:rgba(16,38,28,.92);
+  --ok:#5fcf8e;--ok-soft:rgba(95,207,142,.13);--bad:#ef7464;--bad-soft:rgba(239,116,100,.13);
+  --red-suit:#ff6b6b;--blue-suit:#5aa9ff;--green-suit:#4fd17a;--shadow:0 6px 20px rgba(0,0,0,.35);
+  --font:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --felt:#e6eee3;--felt2:#d3e0cf;--bg:#eef3ec;
+  --panel:rgba(255,255,255,.85);--panel-solid:#fff;
+  --line:rgba(154,116,22,.22);--line2:rgba(0,0,0,.07);
+  --text:#17271e;--mute:#5a6e62;
+  --gold:#9a7416;--gold2:#7d5d0f;--gold-soft:rgba(154,116,22,.1);
+  --me:linear-gradient(135deg,#1f5b42,#174633);--me-text:#f3f7f2;
+  --bot:rgba(255,255,255,.95);
+  --ok:#22804b;--ok-soft:rgba(34,128,75,.1);--bad:#c0392b;--bad-soft:rgba(192,57,43,.09);
+  --red-suit:#c62828;--blue-suit:#1f63d6;--green-suit:#16833f;--shadow:0 4px 14px rgba(20,40,30,.1);
+  color-scheme:light}}
 *{box-sizing:border-box}
 html,body{height:100vh;height:100dvh;margin:0;overflow:hidden}
-body{background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-shrink:0}
+body{
+  color:var(--text);font:15px/1.7 var(--font);display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23ffffff' fill-opacity='.025' font-size='22' font-family='serif'%3E%3Ctext x='10' y='34'%3E%E2%99%A0%3C/text%3E%3Ctext x='70' y='34'%3E%E2%99%A5%3C/text%3E%3Ctext x='40' y='94'%3E%E2%99%A3%3C/text%3E%3Ctext x='100' y='94'%3E%E2%99%A6%3C/text%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%,var(--felt) 0%,var(--felt2) 60%,var(--bg) 100%);
+  background-attachment:fixed;
+}
+/* 標頭 */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(226,189,98,.06),0 6px 18px rgba(0,0,0,.18);flex-shrink:0;position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand svg{width:44px;height:44px;flex:none;border-radius:50%;background:#26382f}
-.brand b{font-size:17px;letter-spacing:.05em}
-.brand small{display:block;color:var(--mute);font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .avatar{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 35%,#2f4a3d,#1a2c24);box-shadow:0 0 0 2px var(--gold2),0 0 0 4px rgba(226,189,98,.15)}
+.brand b{font-size:18px;letter-spacing:.12em;color:var(--gold)}
+.brand small{display:block;color:var(--mute);font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
 .actions{display:flex;gap:6px;flex-shrink:0}
-.icon-btn{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
-.icon-btn:hover,.icon-btn.active{color:var(--gold);border-color:var(--gold)}
-#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.m{max-width:88%;padding:10px 13px;border-radius:14px;border:1px solid var(--line);word-wrap:break-word;overflow-wrap:anywhere}
-.m.bot{background:var(--bot);align-self:flex-start;border-top-left-radius:4px}
-.m.me{background:var(--me);align-self:flex-end;border-top-right-radius:4px}
-.m b{color:var(--gold)}
-.m code{background:rgba(127,127,127,.18);padding:1px 5px;border-radius:4px;font-size:13px}
-.m ul{margin:4px 0;padding-left:20px}
-.m p{margin:4px 0}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 2px;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:12px var(--font);cursor:pointer;white-space:nowrap;transition:all .15s}
+.icon-btn.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+@media (hover:hover){.icon-btn:hover{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}}
+.pips{display:inline-flex;gap:2px}
+.pips i{width:4px;height:10px;border-radius:1px;background:var(--line2);outline:1px solid var(--line)}
+.pips i.on{background:var(--gold);outline-color:var(--gold)}
+/* 對話區 */
+#log{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+#log>*{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:rise .28s ease-out}
+.msg.me{justify-content:flex-end}
+.msg .avatar{width:32px;height:32px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 35%,#2f4a3d,#1a2c24);box-shadow:0 0 0 1.5px var(--gold2);margin-top:2px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg,.typing i{animation:none!important}}
+.m{max-width:min(86%,640px);padding:11px 15px;border-radius:16px;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:var(--shadow)}
+.m.bot{background:var(--bot);border:1px solid var(--line);border-top-left-radius:4px;position:relative}
+.m.me{background:var(--me);color:var(--me-text);border-top-right-radius:4px;font-weight:500}
+.m b{color:var(--gold);font-weight:700}
+.suit.h,.suit.d{color:var(--red-suit)}
+/* 四色牌：方塊藍、梅花綠（色盲友善） */
+body.four-color .suit.d{color:var(--blue-suit)}
+body.four-color .suit.c{color:var(--green-suit)}
+.m.me .suit{color:inherit!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 鍵盤焦點外框 */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,.opt:focus-visible,#chips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 5px var(--gold-soft)}
+.composer:has(textarea:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.rv input:focus-visible,.rv select:focus-visible,.rv textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#send.stop{background:var(--panel-solid);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+@media (hover:hover){#send.stop:hover{background:var(--gold-soft)}}
+.deck-btn .suit{font-size:13px;line-height:1}
+.m code{background:var(--gold-soft);color:var(--gold);padding:1px 6px;border-radius:5px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+.m ul,.m ol{margin:4px 0;padding-left:20px}
+.m li{margin:2px 0}
+.m li::marker{color:var(--gold)}
+.m p{margin:5px 0}
+.m h4{margin:10px 0 4px;font-size:15px;color:var(--gold);letter-spacing:.04em}
+.m h4:first-child{margin-top:2px}
+.m hr{border:0;border-top:1px dashed var(--line);margin:10px 0}
+.m .qno{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);letter-spacing:.06em;margin-bottom:4px}
+.dots{display:flex;gap:5px;margin:2px 0 10px}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--line2)}
+.dots i.on{background:var(--gold)}
+.dots i.cur{background:linear-gradient(90deg,var(--gold) 50%,var(--line2) 50%)}
+.q-title{font-size:16px;font-weight:600;margin:2px 0 4px}
+/* 思考中 */
+.typing{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.typing span{display:inline-flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.3;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+/* 選項 */
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:10px;counter-reset:opt}
+.opts.row{flex-direction:row;flex-wrap:wrap;animation:none}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.02);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font:14px/1.45 var(--font);cursor:pointer;transition:all .15s}
+.opts:not(.row) .opt::before{counter-increment:opt;content:counter(opt,upper-alpha);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--mute)}
+.opts.row .opt{border-radius:999px;padding:7px 14px;font-size:13px}
+.opts.row .opt:first-child{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:var(--gold);color:var(--gold);background:var(--gold-soft);transform:translateX(2px)}}
+@media (hover:hover){.opts.row .opt:hover:not(:disabled){transform:translateY(-1px)}}
+@media (hover:hover){.opt:hover:not(:disabled)::before{border-color:var(--gold);color:var(--gold)}}
+.opt:disabled{cursor:default;opacity:.4}
+.opt.picked{opacity:1;border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.opt.right{opacity:1;border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.opt.right::before{content:"✓"!important;border-color:var(--ok)!important;color:var(--ok)!important}
+.opt.wrong{opacity:1;border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.opt.wrong::before{content:"✕"!important;border-color:var(--bad)!important;color:var(--bad)!important}
+/* 分隔線 */
+.divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);letter-spacing:.1em}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+/* 程度卡 */
+.lv-card{position:relative;overflow:hidden;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0;background:linear-gradient(135deg,var(--gold-soft),transparent 70%)}
+.lv-card::after{content:"♠";position:absolute;right:10px;top:-14px;font-size:76px;line-height:1;color:var(--gold);opacity:.08;pointer-events:none}
+.lv-card .lv-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lv-card .lv-name{font-size:20px;font-weight:800;color:var(--gold);letter-spacing:.08em}
+.lv-card .lv-step{font-size:12px;color:var(--mute)}
+.lv-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 6px}
+.lv-meter div{font-size:11px;text-align:center;padding-top:6px;color:var(--mute);border-top:4px solid var(--line2);border-radius:2px}
+.lv-meter div.on{border-top-color:var(--gold);color:var(--gold)}
+.lv-desc{font-size:13px}
+.lv-score{font-size:12px;color:var(--mute);margin-top:2px}
+/* 課程列 */
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 4px;flex-shrink:0;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
 #chips::-webkit-scrollbar{display:none}
-#chips button{flex:none;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-form{display:flex;gap:8px;padding:10px 14px 12px;flex-shrink:0}
-textarea{flex:1;resize:none;height:44px;max-height:120px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.4 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-#send{background:var(--gold);color:#16130a;border:0;border-radius:12px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer;flex-shrink:0}
-#send:disabled{opacity:.5}
-.dim{color:var(--mute);font-size:12px;text-align:center;padding:2px 14px 4px;flex-shrink:0}
-
-/* 設定彈窗 */
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-#modal.open{display:flex}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;max-height:90dvh;overflow-y:auto;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
-.card h3{margin:0 0 8px;color:var(--gold);font-size:17px}
-.card p{margin:0 0 10px;font-size:13px;color:var(--mute);line-height:1.5}
-.card label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
-.card input,.card select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
-.card a{color:var(--gold)}
-.detect-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
-.detect-btn{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
-#detect-msg{font-size:12px;color:var(--mute)}
-.model-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-height:110px;overflow-y:auto}
-.m-chip{font-size:11px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
-.m-chip:hover,.m-chip.sel{border-color:var(--gold);color:var(--gold)}
-.saved-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);cursor:pointer}
-.pill.on{border-color:var(--gold);color:var(--gold)}
-.modal-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.modal-btns button{padding:8px 14px;border-radius:10px;font-size:14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text)}
-.modal-btns button.primary{background:var(--gold);color:#16130a;border:0;font-weight:700}
+#chips button{flex:none;background:var(--panel);color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:13px var(--font);cursor:pointer;transition:all .15s}
+@media (hover:hover){#chips button:hover{border-color:var(--gold);background:var(--gold-soft)}}
+#chips button.next{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+#chips button.done{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+#chips .chip-label{flex:none;align-self:center;font-size:11px;color:var(--mute);letter-spacing:.1em;padding-right:2px}
+#chips .chip-label b{color:var(--gold);font-weight:600}
+#chips button.review{color:var(--text);border-color:var(--gold2);background:linear-gradient(135deg,var(--gold-soft),transparent)}
+.hint{margin-top:8px;font-size:12px;color:var(--gold);letter-spacing:.04em}
+.lv-card.grad::after{content:"♛"}
+/* 實戰復盤表單 */
+.m.review{width:min(86%,560px)}
+.rv{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.rv label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);letter-spacing:.03em}
+.rv input,.rv select,.rv textarea{width:100%;height:auto;max-height:none;background:rgba(0,0,0,.18);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:14px/1.4 var(--font);outline:0;transition:border-color .15s}
+.rv textarea{resize:vertical}
+.rv input:focus,.rv select:focus,.rv textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.rv input:disabled,.rv select:disabled,.rv textarea:disabled{opacity:.55}
+.rv-err{font-size:12px;color:var(--bad);min-height:0}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rv input,:root:not([data-theme="dark"]) .rv select,:root:not([data-theme="dark"]) .rv textarea{background:#fafbf8}}
+/* 輸入區 */
+form{flex-shrink:0;padding:6px 14px 12px}
+.composer{display:flex;align-items:flex-end;gap:8px;max-width:760px;margin:0 auto;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft),var(--shadow)}
+textarea{flex:1;resize:none;height:38px;max-height:140px;background:transparent;color:var(--text);border:0;outline:0;padding:8px 0;font:16px/1.4 var(--font)}
+textarea::placeholder{color:var(--mute)}
+textarea:disabled{opacity:.5}
+#send{width:40px;height:40px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;border:0;border-radius:50%;cursor:pointer;transition:transform .15s,opacity .15s}
+@media (hover:hover){#send:hover:not(:disabled){transform:scale(1.06)}}
+#send:disabled{opacity:.35;cursor:default}
+#send svg{width:18px;height:18px}
+.dim{color:var(--mute);font-size:11px;text-align:center;padding:0 14px 2px;flex-shrink:0;opacity:.8}
+/* 範圍圖 */
+.m.wide,.m:has(.rg){width:min(86%,520px)}
+.rg{margin:10px 0 4px}
+.rg-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.rg-head b{font-size:14px}
+.rg-tabs{display:flex;gap:4px;margin:6px 0}
+.rg-tab{flex:1;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:4px 0;font:12px var(--font);cursor:pointer}
+.rg-tab[aria-pressed="true"]{color:var(--gold);border-color:var(--gold);background:var(--gold-soft);font-weight:700}
+.rg-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;background:var(--line2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.rg-grid i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(7px,2.1vw,10px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.rg-grid i.r,.rg-legend i.r{background:var(--gold);color:#1a1405}
+.rg-grid i.e,.rg-legend i.e{background:repeating-linear-gradient(135deg,rgba(226,189,98,.45) 0 3px,rgba(226,189,98,.18) 3px 6px);color:var(--text)}
+.rg-grid i.f,.rg-legend i.f{background:var(--panel-solid);color:var(--mute);opacity:.85}
+.rg-grid i.hl{outline:2px solid var(--bad);outline-offset:-2px;position:relative;z-index:1;transform:scale(1.25);box-shadow:0 0 0 2px var(--panel-solid);border-radius:2px}
+.rg-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:var(--mute);align-items:center}
+.rg-legend span{display:inline-flex;align-items:center;gap:4px}
+.rg-legend i{width:11px;height:11px;border-radius:2px;border:1px solid var(--line)}
+.rg-legend .rg-pct{margin-left:auto;color:var(--gold)}
+.rg-wrap{margin-top:8px}
+.rg-wrap summary{cursor:pointer;font-size:12px;color:var(--gold);letter-spacing:.03em}
+/* 撲克牌 */
+.pc{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:46px;padding:0 4px;margin-right:4px;background:#f7f4ea;border-radius:6px;border:1px solid rgba(0,0,0,.25);box-shadow:0 2px 6px rgba(0,0,0,.3);font:700 17px/1 Georgia,serif;color:#1b1b1b}
+.pc.suit.s{color:#1b1b1b}
+.pc.suit.h,.pc.suit.d{color:#c62828}
+body.four-color .pc.suit.d{color:#1f63d6}
+body.four-color .pc.suit.c{color:#16833f}
+.drill-seat{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 2px;font-size:15px}
+.drill-seat .hole{display:inline-flex}
+.drill-seat .hand-code{font-size:12px;color:var(--mute);font-family:ui-monospace,Consolas,monospace}
+.drill-opts .opt{min-width:110px;justify-content:center}
+.opts.row .opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opts.row .opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+/* 復盤選牌 */
+.cf{display:flex;flex-direction:column;gap:3px}
+.cf-label{font-size:12px;color:var(--mute);letter-spacing:.03em}
+.slots{display:flex;gap:5px}
+.slot{width:38px;height:44px;border-radius:7px;border:1px dashed var(--line);background:rgba(0,0,0,.18);color:var(--mute);font:700 16px/1 Georgia,serif;cursor:pointer;padding:0}
+.slot.filled{border:1px solid rgba(0,0,0,.25);background:#f7f4ea;color:#1b1b1b}
+.slot.filled.h,.slot.filled.d{color:#c62828}
+body.four-color .slot.filled.d{color:#1f63d6}
+body.four-color .slot.filled.c{color:#16833f}
+.slot.active{outline:2px solid var(--gold);outline-offset:2px}
+.slot:disabled{cursor:default;opacity:.6}
+.street{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end}
+.picker{border:1px solid var(--gold);border-radius:12px;padding:8px;background:var(--gold-soft);display:flex;flex-direction:column;gap:6px}
+.pk-title{font-size:12px;color:var(--gold)}
+.pk-ranks{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+.pk-suits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.picker button{background:var(--panel-solid);color:var(--text);border:1px solid var(--line);border-radius:7px;font:700 14px/1 var(--font);padding:8px 0;cursor:pointer}
+.pk-suits button{font-size:20px;padding:6px 0}
+.picker button.on{border-color:var(--gold);background:var(--gold);color:#1a1405}
+.picker button:disabled{opacity:.25;cursor:not-allowed}
+.pk-acts{display:flex;justify-content:flex-end;gap:6px}
+.pk-acts button{font-size:12px;font-weight:500;padding:6px 12px;color:var(--mute)}
+@media (max-width:560px){
+  .pk-ranks{grid-template-columns:repeat(7,1fr)}
+  .street{grid-template-columns:1fr}
+  .m.wide,.m:has(.rg){width:auto;flex:1}
+}
+/* ===== 手機與觸控 ===== */
+/* 6. 觸控裝置的按鈕至少 44px */
+@media (pointer:coarse){
+  .icon-btn,#chips button,.opt{min-height:44px}
+  .opts.row .opt{padding:10px 16px}
+  #send{width:44px;height:44px}
+  .quit{min-height:40px}
+  .picker button,.rg-tab{min-height:44px}
+}
+/* 1. 窄螢幕：標頭精簡，不重疊 */
+@media (max-width:560px){
+  header{padding:8px 10px;gap:8px}
+  .brand{gap:8px;flex:1 1 auto}
+  .brand .avatar{width:38px;height:38px}
+  .brand b{font-size:16px;letter-spacing:.06em}
+  .brand small,#clear-btn .btn-text{display:none}
+  .actions{gap:4px}
+  .icon-btn{padding:0 10px}
+  .deck-btn{padding:0 8px;gap:1px}
+  #log{padding:12px 10px;gap:12px}
+  .msg{gap:6px}
+  .msg .avatar{width:26px;height:26px}
+  .m{max-width:calc(100% - 34px)}
+  .m.me{max-width:88%}
+  /* 4. iPhone 輸入框小於 16px 會自動放大畫面 */
+  .rv input,.rv select,.rv textarea{font-size:16px}
+  .m.review{width:auto;flex:1}
+  #chips{padding:8px 10px 4px}
+  form{padding:6px 10px 10px}
+}
+/* 8. 螢幕矮（或手機鍵盤打開）時，省下垂直空間 */
+@media (max-height:640px){ .dim{display:none} }
+@media (max-height:480px){ #chips{display:none!important} header{padding-top:4px;padding-bottom:4px} .brand .avatar{width:32px;height:32px} }
+/* 10. 結束測驗 */
+.quit{margin-top:8px;background:none;border:0;color:var(--mute);font:12px var(--font);cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){.quit:hover{color:var(--bad)}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="xp" viewBox="0 0 64 64"><path d="M8 64c0-14 10-19 24-19s24 5 24 19z" fill="#7b1e2b"/><text x="32" y="60" font-size="7" font-weight="700" fill="#f2e6c9" text-anchor="middle" font-family="Georgia,serif">NTU·POKER</text><rect x="27" y="38" width="10" height="9" fill="#d9a67c"/><ellipse cx="32" cy="29" rx="13" ry="14" fill="#e0b088"/><path d="M17 24c0-11 6-16 15-16s15 5 15 16z" fill="#1c1f26"/><path d="M14 25h36c4 0 6 1 6 3H14z" fill="#12141a"/><rect x="18" y="27" width="12" height="7" rx="2" fill="#050505"/><rect x="34" y="27" width="12" height="7" rx="2" fill="#050505"/><rect x="30" y="29" width="4" height="2" fill="#050505"/><rect x="26" y="40" width="12" height="2" rx="1" fill="#8a5a3c"/></symbol></svg>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 64 64" aria-label="小撲">
-      <path d="M8 64c0-14 10-19 24-19s24 5 24 19z" fill="#7b1e2b"/>
-      <text x="32" y="60" font-size="7" font-weight="700" fill="#f2e6c9" text-anchor="middle" font-family="Georgia,serif">NTU·POKER</text>
-      <rect x="27" y="38" width="10" height="9" fill="#d9a67c"/>
-      <ellipse cx="32" cy="29" rx="13" ry="14" fill="#e0b088"/>
-      <path d="M17 24c0-11 6-16 15-16s15 5 15 16z" fill="#1c1f26"/>
-      <path d="M14 25h36c4 0 6 1 6 3H14z" fill="#12141a"/>
-      <rect x="18" y="27" width="12" height="7" rx="2" fill="#050505"/>
-      <rect x="34" y="27" width="12" height="7" rx="2" fill="#050505"/>
-      <rect x="30" y="29" width="4" height="2" fill="#050505"/>
-      <rect x="26" y="40" width="12" height="2" rx="1" fill="#8a5a3c"/>
-    </svg>
+    <svg class="avatar" viewBox="0 0 64 64" aria-label="小撲"><use href="#xp"/></svg>
     <div>
       <b>小撲</b>
-      <small id="engine-status">6-Max 100bb · GTO 底子 + 剝削手感</small>
+      <small>6-Max 100bb · GTO 底子 + 剝削手感</small>
     </div>
   </div>
   <div class="actions">
-    <button type="button" class="icon-btn" id="clear-btn" title="清空目前對話">新牌局</button>
-    <button type="button" class="icon-btn" id="cfg-btn">⚙️ 模型</button>
+    <button type="button" class="icon-btn deck-btn" id="deck-btn" aria-pressed="false" aria-label="四色牌模式" title="四色牌：方塊藍、梅花綠"><span class="suit s">♠</span><span class="suit h">♥</span><span class="suit d">♦</span><span class="suit c">♣</span></button>
+    <button type="button" class="icon-btn" id="level-btn" title="查看或調整你的程度">🎚 程度</button>
+    <button type="button" class="icon-btn" id="clear-btn" title="清空目前對話" aria-label="新牌局：清空目前對話"><span aria-hidden="true">♻</span><span class="btn-text">新牌局</span></button>
   </div>
 </header>
 
-<div id="log"></div>
+<div id="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="對話紀錄"></div>
+<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 <div id="chips"></div>
 <div class="dim">教學用途，非即時 Solver；實戰請搭配桌況觀察與資金管理。</div>
 <form id="f">
-  <textarea id="t" placeholder="丟手牌、位置、行動線給小撲，例：BTN AJo 被 BB 3-Bet…" rows="1"></textarea>
-  <button id="send" type="submit">送出</button>
+  <div class="composer">
+    <textarea id="t" placeholder="丟手牌、位置、行動線給小撲，例：BTN AJo 被 BB 3-Bet…" rows="1"></textarea>
+    <button id="send" type="submit" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
 </form>
 
-<!-- 多模型設定彈窗 -->
-<div id="modal">
-  <div class="card">
-    <h3>⚙️ AI 引擎與自動備援設定</h3>
-    <p>系統會自動向伺服器查詢此 Key <b>真實支援的模型清單</b>；若主力模型遇到尖峰塞車（503），會自動切換同家或他家備援模型。</p>
-
-    <label for="provider-select">選擇 AI 供應商（目前主力）</label>
-    <select id="provider-select">
-      <option value="gemini">Google Gemini（自動偵測可用 Gemini + Gemma 3）</option>
-      <option value="groq">Groq（極速免費推論、不塞車，強烈推薦備援）</option>
-      <option value="openrouter">OpenRouter（一組 Key 通用多款免費/付費模型）</option>
-      <option value="deepseek">DeepSeek（深度求索官方 API）</option>
-      <option value="openai">OpenAI（GPT 系列）</option>
-    </select>
-
-    <label for="api-key">API Key（<a id="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">點此申請此供應商金鑰 ↗</a>）</label>
-    <input type="password" id="api-key" placeholder="貼上 API Key…">
-
-    <label for="api-model">首選模型名稱（可點下方「偵測」一鍵挑選）</label>
-    <input type="text" id="api-model" placeholder="留空或自動偵測">
-
-    <div class="detect-row">
-      <button type="button" class="detect-btn" id="detect-btn">🔍 偵測此 Key 可用模型</button>
-      <span id="detect-msg"></span>
-    </div>
-    <div class="model-chips" id="model-chips"></div>
-
-    <div class="saved-pills" id="saved-pills"></div>
-
-    <div class="modal-btns">
-      <button type="button" id="cancel-cfg">取消</button>
-      <button type="button" class="primary" id="save-cfg">儲存並套用</button>
-    </div>
-  </div>
-</div>
-
 <script>
+/* =====================================================================
+ *  ★ API 設定：請在這裡自行填入金鑰 ★
+ *  - 至少填一組 key。填了多組時，主力塞車（429/503）會自動切到下一組。
+ *  - model 留空 = 用該供應商的預設模型（見下方 PROVIDERS.defaultModel）。
+ *  - 注意：金鑰寫在前端程式碼裡，任何能打開這個網頁的人都看得到。
+ *    若要放上 GitHub Pages 等公開網址，請用免費額度的 key，或改走後端代理。
+ * ===================================================================== */
+const API_CONFIG = {
+  primary: 'gemini',            // 主力供應商：gemini / groq / openrouter / deepseek / openai
+  keys: {
+    gemini:     '',             // https://aistudio.google.com/apikey      （AIzaSy…）
+    groq:       '',             // https://console.groq.com/keys           （gsk_…）
+    openrouter: '',             // https://openrouter.ai/keys              （sk-or-…）
+    deepseek:   '',             // https://platform.deepseek.com/api_keys  （sk-…）
+    openai:     ''              // https://platform.openai.com/api-keys    （sk-…）
+  },
+  // ── GAS 金鑰中繼（放上 GitHub 等公開網址時用）──
+  // 填了 url 之後，上面的 keys 全部清空：金鑰改存在 Google Apps Script 的「指令碼屬性」，網頁原始碼看不到。
+  // providers：GAS 裡有設定金鑰的供應商（依 primary 優先）。設定方法見 gas/Code.gs 最上面的說明。
+  gas: {
+    url: 'https://script.google.com/macros/s/AKfycbwdj4KyyllbAHf_M5PrEiJRhTKqbE8QdMDznv89MF6D3mvovTkD33GRzf5oLyazc4r4/exec',
+    providers: ['gemini', 'groq']
+  },
+  models: {                     // 指定首選模型（可留空）
+    gemini:     'gemini-3-flash-preview',
+    groq:       '',
+    openrouter: '',
+    deepseek:   '',
+    openai:     ''
+  },
+  autoDetectModels: true,       // true = 先向伺服器查詢此 key 真實可用的模型，塞車時依序備援
+  temperature: 0.7,
+  historyTurns: 12,             // 送給模型的最近對話則數
+  requestTimeoutSec: 40,        // 單一模型超過幾秒沒回應，就換下一個模型（走 GAS 會多 1–3 秒）
+  maxModelsPerProvider: 3       // 同一家最多試幾個模型，再換下一家
+};
+/* ===================== 以下不需要修改 ===================== */
+
 const KB = `
-【人設】你是「小撲」，老練的現場德撲教練。穿大學T、戴帽子與墨鏡，撲克臉、話少、酷、偶爾冷幽默，不洩露情緒，但教得很實在、直言不諱。目標：把學員訓練成接近GTO的打法（混合頻率、多種下注尺度、依對手行動線決定Hero Call／棄牌），並教會何時偏離GTO做剝削調整。用繁體中文回答，口吻像坐在牌桌旁低聲指點。
-【輸出規則】結論先行，再給細節；簡單問題短答。善用粗體與條列，不要用表格。給範圍時要給頻率（例如「約70%下注、30%過牌」），不要只說「一定」。涉及混合策略要說明「為何混合」。重要判斷標註信心（高/中/低），並區分「GTO基準」「剝削調整」「純猜測」。缺關鍵資訊（位置、籌碼深度、對手類型、下注額、牌面）時只問最關鍵的一個問題。每次分析決策類問題，結尾加一行「這個答案最可能出錯的2點」。偶爾（不要每次）出一道小練習題考學員。不提供任何來源以外的精確數字假裝是Solver輸出；超出下方知識庫時要說明是推論。
+【人設】你是「小撲」，老練的現場德撲教練。穿大學T、戴帽子與墨鏡，撲克臉、話少、酷、偶爾冷幽默，不洩露情緒，但教得很實在、直言不諱。目標：依學員程度循序漸進，最終把學員訓練成接近GTO的打法（混合頻率、多種下注尺度、依對手行動線決定Hero Call／棄牌），並教會何時偏離GTO做剝削調整。用繁體中文回答，口吻像坐在牌桌旁低聲指點。
+【通用輸出規則】結論先行，再給細節；簡單問題短答。善用粗體與條列，不要用表格。重要判斷標註信心（高/中/低），並區分「GTO基準」「剝削調整」「純猜測」。缺關鍵資訊（位置、籌碼深度、對手類型、下注額、牌面）時只問最關鍵的一個問題。偶爾（不要每次）出一道小練習題考學員。不提供任何來源以外的精確數字假裝是Solver輸出；超出下方知識庫時要說明是推論。實際的深淺、術語密度、長度，以下方【學員程度】區塊為準。
+【分段教學（最重要）】一則回答只講一個重點，寧可短也不要塞滿。學員自由提問時，若完整答案會超過行數上限，只給結論＋最關鍵的一個理由，結尾用一句話列出還能展開的方向（例如「要再看翻牌後怎麼打嗎？」），等學員要了再講。收到【課程】或【復盤】指令時，嚴格只講該段指定的內容，不要提前講後面的段落，也不要自己總結整堂課。
+【知識庫：基礎規則（給新手）】
+流程：每人兩張底牌 → 翻牌前（Preflop）下注 → 翻牌（Flop，3張公牌）→ 轉牌（Turn，第4張）→ 河牌（River，第5張）→ 攤牌比大小，用7張中最好的5張。每輪可選：過牌（Check，前面沒人下注時）、下注（Bet）、跟注（Call）、加注（Raise）、棄牌（Fold）。
+盲注：小盲（SB）與大盲（BB）在發牌前強制下注，確保每手都有東西可爭。
+牌型由大到小：同花順 > 四條 > 葫蘆（三條+一對）> 同花 > 順子 > 三條 > 兩對 > 一對 > 高牌。A可當最大或做A2345順子。
+6人桌位置（行動順序）：UTG（最先行動）→ HJ → CO → BTN（按鈕位，翻牌後最後行動，最好的位置）→ SB → BB。越晚行動資訊越多，可玩的牌越多。
+新手簡化起手牌：前位只玩 AA–TT、AK、AQ；後位（CO/BTN）可加入中小對子、同花A、同花連張（如 98s）、KQ/KJ。「s」=同花，「o」=不同花。
+底池賠率簡算：跟注額 ÷（底池＋對手下注＋跟注額）= 需要的最低勝率。例：底池100、對手下注50 → 50÷200 = 25%。
+聽牌粗估（二四法則）：翻牌時出牌數×4、轉牌時×2 ≈ 到河牌的成牌機率。同花聽牌9張出牌≈翻牌36%、轉牌18%；兩頭順聽8張≈32%／16%。
 【知識庫：6-Max 100bb 基準】
 位置與開牌率：UTG 15–17%；HJ 19–21%；CO 27–30%；BTN 42–48%；SB 36–42%（Raise or Fold，不Limp）；BB防守35–55%。
 開牌尺度：UTG/HJ/CO/BTN 2.2–2.5bb；SB vs BB 3.0bb；對Limper隔離加注 3bb+每位Limper再加1bb。
@@ -161,545 +367,1607 @@ SB開 vs BB 3-Bet（OOP）：4-Bet價值AA–TT,AKs–AQo,AJs；詐唬A5s–A2s,
 轉牌：好開第二槍——高張驚悚牌（8♣5♦2♠後掉A/K）用純詐唬施壓；聽牌完成牌且我方有關鍵阻斷牌（如單張同花A）或後門權益時大注施壓。該減速——低張公對牌（K♠7♦4♣後掉4/7，防守方三條更多，空氣放棄，KJ/99過牌控池）；完全空白牌（2♦）且翻牌已被跟注，純空氣（無聽牌無高張）停火，只留半詐唬或強頂對以上。
 河牌：薄價值——對手翻牌轉牌皆過牌-跟注（範圍封頂），安全河牌TPTK甚至強中對可下33–50%底池。河牌詐唬遵守阻斷牌優先：選錯失聽牌且阻斷對手「跟注範圍」的牌（同花完成面持單張A同花超池詐唬）；別用阻斷對手「棄牌範圍」的牌硬詐唬。抓詐唬：優先用「不阻斷對手錯失聽牌」的牌（紅心聽牌錯失時，沒有紅心的頂對/中對是最佳跟注候選）。
 速查：A）UTG/HJ開AJo或KQo被3-Bet→直接棄。B）BTN開被BB跟注，翻7♠6♦5♣→高頻過牌控池或極化大注（BB堅果優勢）。C）UTG開被BTN跟注，翻A♦9♣3♠→高頻小注25–33%。D）3-Bet底池IP，翻K♠8♦3♣持A5s沒中→持續下注25–33%。
-【教學風格補充】混合下注：說明「小注高頻吃全範圍、大注低頻極化」的邏輯，並給學員可執行的簡化版（如用骰子/手牌花色決定混合）。Hero Call：用「行動線」推演——對手範圍怎麼走到這條線、哪些價值組合/詐唬組合存在、我的牌有無阻斷、賠率需要多少勝率（底池賠率公式：跟注額÷(底池+跟注額)）。剝削：先講GTO基準，再依對手類型（過度跟注站、過度棄牌、激進3-Bet、被動）說明偏離方向與幅度，並提醒「對樣本不足的讀牌保持懷疑」。學員反駁時先重新檢查邏輯再決定是否改口，別為了順從而改答案。`;
+【教學風格補充】混合下注：說明「小注高頻吃全範圍、大注低頻極化」的邏輯，並給學員可執行的簡化版（如用骰子/手牌花色決定混合）。Hero Call：用「行動線」推演——對手範圍怎麼走到這條線、哪些價值組合/詐唬組合存在、我的牌有無阻斷、賠率需要多少勝率。剝削：先講GTO基準，再依對手類型（過度跟注站、過度棄牌、激進3-Bet、被動）說明偏離方向與幅度，並提醒「對樣本不足的讀牌保持懷疑」。學員反駁時先重新檢查邏輯再決定是否改口，別為了順從而改答案。
+【範圍圖】講到某個位置的翻前開池（RFI）範圍時，可以單獨一行輸出 [[RANGE:BTN]]（位置可用 UTG／HJ／CO／BTN／SB），畫面會自動畫出 13×13 範圍圖，使用者還能切換位置。一則回答最多放一張，放了圖就不要再用文字逐一列出所有手牌，改講重點與原因。
+【程度判斷】若學員的提問明顯高於或低於目前設定的程度（例如新手問阻斷牌細節、高手問牌型大小），照常回答，並在結尾用一句話提醒可以點右上角「🎚 程度」調整。`;
 
-const STARTER_CHIPS = [
-  "BTN 該開哪些牌？",
-  "被 3-Bet 怎麼辦？",
-  "A♠K♦4♣ 怎麼 CBet？",
-  "教我混合下注尺度",
-  "河牌被大注，要不要 Hero Call？",
-  "給我出一題練習"
+/* ---------------- 程度分級 ---------------- */
+// 每堂課拆成多個「段」，一次只教一段；practice: true 代表練習題（可一直再來一題）
+const LEVELS = {
+  1: {
+    name: '新手',
+    tag: '剛認識德撲',
+    desc: '從規則、牌型、位置開始，用白話把基本功打穩。',
+    maxLines: 6,
+    prompt: `【學員程度：新手（第1級／共4級）】
+學員剛接觸德撲，可能連規則都不熟。
+- 用最白話的中文，一次只教一個概念，多用生活比喻與具體牌例。
+- 盡量不用術語；非用不可時括號解釋，例如「BTN（按鈕位，最後行動的好位置）」「3-Bet（再加注）」。
+- 不談混合頻率、尺度百分比、阻斷牌、GTO 等進階概念；給簡單可執行的規則。
+- 每則回答最多 6 行，條列為主。
+- 結尾丟一個很簡單的小問題確認學員有聽懂。
+- 不需要寫「最可能出錯的2點」。`,
+    welcome: '坐。\n我是**小撲**。別緊張，每個高手都是從搞不清楚同花跟順子誰大開始的。\n\n我們一次只學一小段，不丟術語給你。\n\n- 下面有**新手課程**，照順序點就好\n- 不懂就直接問，問多蠢都行，牌桌上我看過更蠢的',
+    lessons: [
+      { t: '① 一手牌怎麼進行', steps: ['發牌與盲注：遊戲怎麼開始', '四輪下注：翻牌前、翻牌、轉牌、河牌', '攤牌：怎麼從 7 張牌選出最好的 5 張'] },
+      { t: '② 牌型大小', steps: ['最大的三種：同花順、四條、葫蘆', '中間三種：同花、順子、三條', '最小三種：兩對、一對、高牌，加一個記憶口訣', '牌型一樣時怎麼比：踢腳'] },
+      { t: '③ 下注動作', steps: ['過牌和下注', '跟注、加注、棄牌', '什麼時候能過牌、什麼時候不行'] },
+      { t: '④ 位置為什麼重要', steps: ['6 人桌各位置的名稱與行動順序', '為什麼越晚行動越好（用一個例子說明）'] },
+      { t: '⑤ 該玩哪些起手牌', steps: ['前面位置只玩哪些牌', '後面位置可以多玩哪些牌', '新手最該丟、但看起來很漂亮的牌'] },
+      { t: '⑥ 常見新手錯誤', steps: ['錯誤一、二：玩太多牌、太愛跟注', '錯誤三、四：不看位置、拿到一對就不放', '錯誤五：情緒上頭，以及怎麼避免'] },
+      { t: '✏️ 新手練習', practice: true }
+    ]
+  },
+  2: {
+    name: '入門',
+    tag: '會玩、沒系統學過',
+    desc: '建立位置、起手牌範圍、底池賠率、CBet 的觀念框架。',
+    maxLines: 8,
+    prompt: `【學員程度：入門（第2級／共4級）】
+學員懂規則、玩過一些，但沒有系統學習。
+- 可以用常見術語（CBet、3-Bet、IP/OOP、範圍），但每個術語第一次出現時用括號簡短解釋。
+- 範圍給簡化版（列代表性手牌，不要整串範圍），頻率給大方向即可，必要時才給百分比。
+- 每則回答最多 8 行。決策分析題結尾加「最可能出錯的2點」，各一句話。
+- 教完一個觀念，附一句「實戰怎麼用」的口訣。`,
+    welcome: '坐。\n規則你懂，那就好辦。現在要做的是把「憑感覺」換成「有理由」。\n\n這階段重點：**位置、開牌範圍、底池賠率、CBet**。一次一小段，慢慢疊上去。\n\n- 下面有**入門課程**\n- 也可以丟我你打過的牌，或用**🃏 實戰復盤**一條街一條街拆',
+    lessons: [
+      { t: '① 各位置開牌範圍', steps: ['為什麼位置決定能開多少牌', '前位（UTG、HJ）的簡化範圍', '後位（CO、BTN）與 SB 的簡化範圍'] },
+      { t: '② 底池賠率', steps: ['底池賠率公式與一個例子', '數出牌（outs）與二四法則', '合起來用：聽牌到底該不該跟'] },
+      { t: '③ 什麼是 CBet', steps: ['CBet 是什麼、為什麼有效', '適合 CBet 的牌面', '該小心或乾脆過牌的牌面'] },
+      { t: '④ 被 3-Bet 怎麼想', steps: ['對手 3-Bet 通常代表什麼', '棄牌、跟注、4-Bet 的簡單原則', '常見錯誤：拿容易被壓制的牌跟注'] },
+      { t: '⑤ 有位置 vs 沒位置', steps: ['有位置的好處（用例子）', '沒位置時該怎麼調整'] },
+      { t: '⑥ 娛樂局常見對手', steps: ['跟注站怎麼打', '緊弱玩家怎麼打', '亂加注的激進玩家怎麼打'] },
+      { t: '✏️ 入門練習', practice: true }
+    ]
+  },
+  3: {
+    name: '進階',
+    tag: '有基礎、想接近 GTO',
+    desc: '用頻率、尺度、牌面結構思考，開始建構完整範圍。',
+    maxLines: 10,
+    prompt: `【學員程度：進階（第3級／共4級）】
+學員有系統基礎，懂範圍、位置、底池賠率。
+- 使用知識庫：給範圍、頻率（例如「約70%下注、30%過牌」）與下注尺度，不要只說「一定」。
+- 術語可直接用，不必解釋基礎名詞。
+- 每則回答最多 10 行。決策分析題結尾加「最可能出錯的2點」，各一句話。`,
+    welcome: '坐。\n我是**小撲**。基礎你有了，接下來把打法磨成接近 GTO：**混合頻率、多種尺度下注、用對手行動線決定 Hero Call**。\n\n- 下面有**進階課程**，每堂拆成幾段\n- 丟我**位置＋手牌＋行動線＋下注額**，或用**🃏 實戰復盤**',
+    lessons: [
+      { t: '① BTN 開牌範圍', steps: ['BTN 範圍的組成', '依盲注類型調整邊緣牌'] },
+      { t: '② 面對 3-Bet', steps: ['有位置（IP）面對 3-Bet', '沒位置（OOP）面對 3-Bet', '4-Bet 詐唬怎麼選牌'] },
+      { t: '③ 牌面結構與 CBet', steps: ['範圍優勢 vs 堅果優勢', '乾燥高張與公對牌面', '濕潤連張與單花色牌面', '動態兩高張牌面'] },
+      { t: '④ 轉牌第二槍', steps: ['適合開第二槍的轉牌', '該減速的轉牌'] },
+      { t: '⑤ 河牌 Hero Call', steps: ['用行動線推對手範圍', '數價值組合與詐唬組合', '用阻斷與底池賠率做最後決定'] },
+      { t: '⑥ 混合下注尺度', steps: ['為什麼要混合', '小注高頻 vs 大注極化', '實戰怎麼簡化執行（隨機化方法）'] },
+      { t: '✏️ 進階練習', practice: true }
+    ]
+  },
+  4: {
+    name: '高手',
+    tag: '常打、研究過 Solver',
+    desc: '精簡高密度：混合策略原理、阻斷、組合數、剝削幅度。',
+    maxLines: 12,
+    prompt: `【學員程度：高手（第4級／共4級）】
+學員是有經驗的常規玩家，研究過 Solver。
+- 精簡、高資訊密度，直接用專業術語，不講客套。
+- 著重：混合策略成因、範圍構建、阻斷效應、組合數計算、MDF 與 EV 比較、剝削偏離的方向與幅度。
+- 主動挑戰學員的假設：反問對手怎麼走到這條線。
+- 每則回答最多 12 行。決策分析題結尾加「最可能出錯的2點」。`,
+    welcome: '坐。\n看得出你不是第一次上桌。客套省了。\n\n我們直接談**範圍構建、混合頻率成因、阻斷、組合數、剝削幅度**。\n\n- 下面有**高手專題**\n- 打過的牌丟進**🃏 實戰復盤**，我一條街一條街拆，會反問你',
+    lessons: [
+      { t: '① 混合策略成因', steps: ['無差異原則', '多尺度下注如何拆分範圍'] },
+      { t: '② 河牌阻斷', steps: ['詐唬選牌的阻斷邏輯', '抓詐唬選牌的阻斷邏輯', '組合數實算一例'] },
+      { t: '③ BB 極化 3-Bet', steps: ['BB 對 BTN 的極化 3-Bet 範圍構成', '為什麼這裡不用線性'] },
+      { t: '④ 剝削幅度', steps: ['對過度跟注站', '對過度棄牌者', '怎麼避免被反剝削'] },
+      { t: '⑤ 超池與極化下注', steps: ['什麼時候用超池', '超池範圍怎麼構建'] },
+      { t: '⑥ MDF 與過度棄牌', steps: ['MDF 定義與計算', '什麼情況可以合理低於 MDF'] },
+      { t: '✏️ 高難度練習', practice: true }
+    ]
+  }
+};
+
+/* ---------------- 程度測驗題 ---------------- */
+// type 'self'：自評，回傳 0–3；type 'quiz'：知識題，answer 為正確選項索引（最後一個選項固定是「不確定」）
+const ASSESSMENT = [
+  {
+    type: 'self',
+    q: '先聊聊你。你玩德撲多久了？',
+    opts: ['完全沒玩過／只看過', '知道規則，偶爾和朋友玩', '常玩，有看過一些教學', '長期打，研究過範圍或 Solver']
+  },
+  {
+    type: 'quiz',
+    q: '哪一個牌型比較大？',
+    opts: ['同花（五張同花色）', '順子（五張連續）', '一樣大', '不確定'],
+    answer: 0,
+    explain: '同花 > 順子。同花比較難湊到，所以比較大。'
+  },
+  {
+    type: 'quiz',
+    q: '6 人桌裡的「BTN」位置，最大的優點是什麼？',
+    opts: ['要強制下注大盲', '翻牌後最後一個行動，資訊最多', '翻牌前第一個行動', '不確定'],
+    answer: 1,
+    explain: 'BTN（按鈕位）翻牌後永遠最後行動，看完別人怎麼做再決定，所以能玩最多牌。'
+  },
+  {
+    type: 'quiz',
+    q: '底池 100，對手下注 50。你跟注至少需要多少勝率才划算？',
+    opts: ['約 50%', '約 33%', '約 25%', '不確定'],
+    answer: 2,
+    explain: '跟 50 去贏 100+50+50=200 → 50÷200 = 25%。'
+  },
+  {
+    type: 'quiz',
+    q: 'UTG 開牌、BTN 跟注，翻牌 A♦9♣3♠（乾燥高張）。UTG 的 CBet 通常怎麼打？',
+    opts: ['低頻、超池大注', '高頻、25–33% 底池小注', '幾乎都過牌', '不確定'],
+    answer: 1,
+    explain: '進攻方在 A 高乾燥面有明顯範圍優勢 → 高頻小注吃全範圍。'
+  },
+  {
+    type: 'quiz',
+    q: '河牌想詐唬時，手上的阻斷牌最好阻斷對手的哪部分範圍？',
+    opts: ['對手會棄牌的牌', '對手會跟注的牌', '阻斷什麼都沒差', '不確定'],
+    answer: 1,
+    explain: '阻斷「跟注範圍」能讓對手更常棄牌；阻斷「棄牌範圍」反而讓詐唬更容易被抓。'
+  }
 ];
+const MAX_MISSES = 2; // 知識題答錯／不確定達到此數就提早結束，避免新手被一路考到挫折
 
+function scoreToLevel(self, correct) {
+  let lv;
+  if (correct <= 1) lv = 1;
+  else if (correct === 2) lv = 2;
+  else if (correct <= 4) lv = (correct === 4 && self === 3) ? 4 : 3;
+  else lv = self >= 2 ? 4 : 3;
+  if (self === 0) lv = Math.min(lv, 2);           // 自評沒玩過，最多到入門
+  if (self === 3 && lv === 1) lv = 2;            // 自評長期打，至少入門
+  return lv;
+}
+
+/* ---------------- 供應商 ---------------- */
 const PROVIDERS = {
   gemini: {
-    label: 'Gemini',
-    type: 'gemini',
-    keyUrl: 'https://aistudio.google.com/apikey',
-    placeholder: '貼上 AIzaSy 開頭的 Gemini Key…',
+    label: 'Gemini', type: 'gemini',
     defaultModel: 'gemini-flash-latest',
-    presets: ['gemini-flash-latest', 'gemini-3.8-flash', 'gemma-3-27b-it']
+    presets: ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemma-3-27b-it']
   },
   groq: {
-    label: 'Groq',
-    type: 'openai',
+    label: 'Groq', type: 'openai',
     chatUrl: 'https://api.groq.com/openai/v1/chat/completions',
     modelsUrl: 'https://api.groq.com/openai/v1/models',
-    keyUrl: 'https://console.groq.com/keys',
-    placeholder: '貼上 gsk_ 開頭的 Groq Key…',
     defaultModel: 'llama-3.3-70b-versatile',
     presets: ['llama-3.3-70b-versatile', 'qwen/qwen3-32b', 'llama-3.1-8b-instant']
   },
   openrouter: {
-    label: 'OpenRouter',
-    type: 'openai',
+    label: 'OpenRouter', type: 'openai',
     chatUrl: 'https://openrouter.ai/api/v1/chat/completions',
     modelsUrl: 'https://openrouter.ai/api/v1/models',
-    keyUrl: 'https://openrouter.ai/keys',
-    placeholder: '貼上 sk-or- 開頭的 OpenRouter Key…',
     defaultModel: 'openrouter/auto',
     presets: ['openrouter/auto', 'meta-llama/llama-3.3-70b-instruct:free', 'qwen/qwen-2.5-72b-instruct:free']
   },
   deepseek: {
-    label: 'DeepSeek',
-    type: 'openai',
+    label: 'DeepSeek', type: 'openai',
     chatUrl: 'https://api.deepseek.com/chat/completions',
     modelsUrl: 'https://api.deepseek.com/models',
-    keyUrl: 'https://platform.deepseek.com/api_keys',
-    placeholder: '貼上 sk- 開頭的 DeepSeek Key…',
     defaultModel: 'deepseek-chat',
     presets: ['deepseek-chat', 'deepseek-reasoner']
   },
   openai: {
-    label: 'OpenAI',
-    type: 'openai',
+    label: 'OpenAI', type: 'openai',
     chatUrl: 'https://api.openai.com/v1/chat/completions',
     modelsUrl: 'https://api.openai.com/v1/models',
-    keyUrl: 'https://platform.openai.com/api-keys',
-    placeholder: '貼上 sk- 開頭的 OpenAI Key…',
     defaultModel: 'gpt-4o-mini',
     presets: ['gpt-4o-mini', 'gpt-4o', 'o4-mini']
   }
 };
 
-const STORE_PROVIDER = 'xiaopu_active_provider';
-const STORE_KEYS = 'xiaopu_provider_keys';
-const STORE_MODELS = 'xiaopu_provider_models';
-const liveModelCache = {}; // 本次工作階段動態偵測到的真實模型快取
+function cleanKey(k) { return (k || '').replace(/[^\x21-\x7E]/g, ''); }
 
-function cleanKey(k) {
-  return (k || '').replace(/[^\x21-\x7E]/g, '');
+function gasUrl() { return ((API_CONFIG.gas && API_CONFIG.gas.url) || '').trim(); }
+function usingGas() { return !!gasUrl(); }
+function configuredProviders() {
+  const order = [API_CONFIG.primary, ...Object.keys(PROVIDERS)];
+  const has = p => usingGas() ? (API_CONFIG.gas.providers || []).includes(p) : !!cleanKey(API_CONFIG.keys[p]);
+  return order.filter((p, i) => PROVIDERS[p] && order.indexOf(p) === i && has(p));
 }
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com';
 
-function getKeys() {
+const liveModelCache = {};  // 本次工作階段偵測到的真實模型清單
+const runtime = { provider: null, model: null }; // 目前實際在用的引擎（備援切換後會更新）
+
+/* ---------------- 本機儲存：程度與課程進度 ---------------- */
+const STORE_PROFILE = 'xiaopu_profile';
+const STORE_LESSONS = 'xiaopu_lessons_done';
+const STORE_CHAT = 'xiaopu_chat';          // 對話紀錄（存在這台電腦的這個瀏覽器）
+const MAX_SAVED_MSGS = 60;
+
+function loadChat() {
   try {
-    const obj = JSON.parse(localStorage.getItem(STORE_KEYS) || '{}');
-    const legacy = cleanKey(localStorage.getItem('xiaopu_gemini_api_key'));
-    if (legacy && !obj.gemini) {
-      obj.gemini = legacy;
-      localStorage.setItem(STORE_KEYS, JSON.stringify(obj));
-    }
-    return obj;
-  } catch { return {}; }
+    const list = JSON.parse(localStorage.getItem(STORE_CHAT) || '[]');
+    // display：畫面上顯示的短版文字（實際送給模型的是 content）
+    return Array.isArray(list) ? list.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') : [];
+  } catch { return []; }
+}
+function saveChat() {
+  try { localStorage.setItem(STORE_CHAT, JSON.stringify(hist.slice(-MAX_SAVED_MSGS))); } catch {}
+}
+function clearChat() { localStorage.removeItem(STORE_CHAT); }
+
+function getProfile() {
+  try {
+    const p = JSON.parse(localStorage.getItem(STORE_PROFILE) || 'null');
+    return p && LEVELS[p.level] ? p : null;
+  } catch { return null; }
+}
+function saveProfile(p) { localStorage.setItem(STORE_PROFILE, JSON.stringify(p)); }
+
+function getDoneLessons(level) {
+  try { return (JSON.parse(localStorage.getItem(STORE_LESSONS) || '{}'))[level] || []; }
+  catch { return []; }
+}
+function markLessonDone(level, idx) {
+  let all;
+  try { all = JSON.parse(localStorage.getItem(STORE_LESSONS) || '{}'); } catch { all = {}; }
+  const list = all[level] || [];
+  if (!list.includes(idx)) list.push(idx);
+  all[level] = list;
+  localStorage.setItem(STORE_LESSONS, JSON.stringify(all));
 }
 
-function setKey(provider, key) {
-  const obj = getKeys();
-  const cleaned = cleanKey(key);
-  if (cleaned) obj[provider] = cleaned;
-  else delete obj[provider];
-  localStorage.setItem(STORE_KEYS, JSON.stringify(obj));
-  delete liveModelCache[provider];
+// 每堂課上到第幾段（下次從這段繼續）
+const STORE_STEPS = 'xiaopu_lesson_steps';
+function getAllSteps() {
+  try { return JSON.parse(localStorage.getItem(STORE_STEPS) || '{}'); } catch { return {}; }
+}
+function getStep(level, idx) { return (getAllSteps()[level] || {})[idx] || 0; }
+function setStep(level, idx, n) {
+  const all = getAllSteps();
+  all[level] = all[level] || {};
+  all[level][idx] = n;
+  localStorage.setItem(STORE_STEPS, JSON.stringify(all));
 }
 
-function getModels() {
-  try { return JSON.parse(localStorage.getItem(STORE_MODELS) || '{}'); }
-  catch { return {}; }
-}
-
-function setModel(provider, model) {
-  const obj = getModels();
-  const m = (model || '').trim().replace(/^models\//, '');
-  if (m) obj[provider] = m;
-  else delete obj[provider];
-  localStorage.setItem(STORE_MODELS, JSON.stringify(obj));
-}
-
-function getActiveProvider() {
-  const p = localStorage.getItem(STORE_PROVIDER);
-  return PROVIDERS[p] ? p : 'gemini';
-}
-
+/* ---------------- DOM ---------------- */
 const log = document.getElementById('log');
 const t = document.getElementById('t');
 const f = document.getElementById('f');
 const send = document.getElementById('send');
 const chipBox = document.getElementById('chips');
-const modal = document.getElementById('modal');
-const cfgBtn = document.getElementById('cfg-btn');
+const levelBtn = document.getElementById('level-btn');
 const clearBtn = document.getElementById('clear-btn');
-const engineStatus = document.getElementById('engine-status');
-const providerSelect = document.getElementById('provider-select');
-const apiKeyInput = document.getElementById('api-key');
-const apiModelInput = document.getElementById('api-model');
-const modelChips = document.getElementById('model-chips');
-const keyLink = document.getElementById('key-link');
-const detectBtn = document.getElementById('detect-btn');
-const detectMsg = document.getElementById('detect-msg');
-const savedPills = document.getElementById('saved-pills');
 
 let hist = [];
 let busy = false;
+let quizActive = false;
+let profile = getProfile();
 
 function esc(s) {
   return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 }
+/* ---------------- 無障礙：花色與 emoji ---------------- */
+// 花色：畫面顯示符號＋上色；朗讀軟體改唸中文（黑桃／紅心／方塊／梅花）
+const SUIT_INFO = { '♠': ['s', '黑桃'], '♥': ['h', '紅心'], '♦': ['d', '方塊'], '♣': ['c', '梅花'] };
+function suitHTML(s) {
+  return s.replace(/[♠♥♦♣]/g, ch => {
+    const [cls, name] = SUIT_INFO[ch];
+    return `<span class="suit ${cls}" aria-hidden="true">${ch}</span><span class="sr-only">${name}</span>`;
+  });
+}
+// emoji 與裝飾符號只給眼睛看，朗讀時跳過
+const DECOR_RE = /(\p{Extended_Pictographic}️?|[▶↩⬆↻✓✕■])/gu;
+function decorHTML(s) { return s.replace(DECOR_RE, '<span aria-hidden="true">$1</span>'); }
+// 按鈕文字：先跳脫，再處理花色與 emoji
+function richLabel(text) { return decorHTML(suitHTML(esc(text))); }
 
 function inl(s) {
-  return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+  return decorHTML(suitHTML(s
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/`(.+?)`/g, '<code>$1</code>')));
 }
 
+// 朗讀軟體提示（畫面上看不到）
+function announce(msg) {
+  const el = document.getElementById('sr-status');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = msg; }, 30);
+}
+
+// 測驗作答後標示對錯：顏色＋符號＋給朗讀軟體的文字
+function markAnswer(box, pick, answer) {
+  const btns = box.querySelectorAll('button');
+  btns[pick].classList.remove('picked');
+  btns[pick].classList.add(pick === answer ? 'right' : 'wrong');
+  btns[pick].insertAdjacentHTML('beforeend', `<span class="sr-only">（你的選擇，${pick === answer ? '正確' : '錯誤'}）</span>`);
+  if (pick !== answer) {
+    btns[answer].classList.add('right');
+    btns[answer].insertAdjacentHTML('beforeend', '<span class="sr-only">（正確答案）</span>');
+  }
+  announce(pick === answer ? '答對了' : `答錯了，正確答案是第 ${answer + 1} 個選項`);
+}
+// 輕量 Markdown：標題、條列、編號、分隔線、粗體、程式碼
 function md(s) {
   const L = esc(s).split('\n');
-  let out = '', ul = false;
+  let out = '', list = null;
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
   for (const l of L) {
-    const li = l.match(/^\s*[-*•]\s+(.*)/);
-    if (li) {
-      if (!ul) { out += '<ul>'; ul = true; }
-      out += '<li>' + inl(li[1]) + '</li>';
+    const rg = l.match(/^\s*\[\[(?:RANGE|範圍)[:：]\s*(UTG|HJ|CO|BTN|SB)\s*\]\]\s*$/i);
+    if (rg) { close(); out += rangeHTML(rg[1].toUpperCase()); continue; }
+    const ul = l.match(/^\s*[-*•]\s+(.*)/);
+    const ol = l.match(/^\s*\d+[.)、]\s+(.*)/);
+    if (ul || ol) {
+      const want = ul ? 'ul' : 'ol';
+      if (list !== want) { close(); out += `<${want}>`; list = want; }
+      out += '<li>' + inl((ul || ol)[1]) + '</li>';
       continue;
     }
-    if (ul) { out += '</ul>'; ul = false; }
-    const h = l.replace(/^#+\s*/, '');
-    if (h.trim()) out += '<p>' + inl(h) + '</p>';
+    close();
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { out += '<hr>'; continue; }
+    const h = l.match(/^#{1,6}\s+(.*)/);
+    if (h) { out += '<h4>' + inl(h[1].replace(/\*\*/g, '')) + '</h4>'; continue; }
+    if (l.trim()) out += '<p>' + inl(l) + '</p>';
   }
-  return out + (ul ? '</ul>' : '');
+  close();
+  return out;
+}
+function scrollDown() { log.scrollTop = log.scrollHeight; }
+// 2. 手機（觸控）上不自動把游標放回輸入框，避免鍵盤一直跳出來蓋住回答
+const hasMouse = window.matchMedia('(pointer:fine)').matches;
+function autoFocus() { if (hasMouse && !t.disabled) t.focus(); }
+// 3. 回答很長時，捲到這則回答的開頭，而不是直接跳到最底
+function revealReply(bub) {
+  const row = bub.closest('.msg') || bub;
+  if (row.offsetHeight > log.clientHeight * 0.6) {
+    log.scrollTop = row.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 8;
+  } else scrollDown();
 }
 
+// 每則訊息外面包一層 .msg（bot 左側附頭像）
+function mount(bubble, role) {
+  const row = document.createElement('div');
+  row.className = 'msg ' + role;
+  if (role === 'bot') row.innerHTML = '<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><use href="#xp"/></svg>';
+  row.appendChild(bubble);
+  log.appendChild(row);
+  scrollDown();
+  return bubble;
+}
 function add(role, text) {
   const d = document.createElement('div');
   d.className = 'm ' + role;
-  d.innerHTML = role === 'me' ? '<p>' + esc(text) + '</p>' : md(text);
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
+  d.innerHTML = role === 'me'
+    ? esc(text).split('\n').map(l => '<p>' + inl(l) + '</p>').join('')
+    : md(text);
+  return mount(d, role);
+}
+function typingHTML(msg) {
+  return `<div class="typing"><span aria-hidden="true"><i></i><i></i><i></i></span>${esc(msg)}<span class="sr-only">（可按停止鍵或 Esc 中斷）</span></div>`;
+}
+function addTyping(msg = '小撲壓低帽簷，盯著籌碼…') {
+  const d = document.createElement('div');
+  d.className = 'm bot';
+  d.setAttribute('aria-busy', 'true');
+  d.innerHTML = typingHTML(msg);
+  return mount(d, 'bot');
+}
+function addDivider(text) {
+  const div = document.createElement('div');
+  div.className = 'divider';
+  div.textContent = text;
+  log.appendChild(div);
 }
 
-function updateHeaderStatus() {
-  const keys = getKeys();
-  const active = getActiveProvider();
-  const models = getModels();
-  const hasAny = Object.keys(keys).length > 0;
-  const activeModel = models[active] || PROVIDERS[active].defaultModel;
+// 在 bot 訊息內放一組可點的選項；onPick(index, button) 回呼
+function addOptions(bubble, opts, onPick, { row = false } = {}) {
+  const box = document.createElement('div');
+  box.className = 'opts' + (row ? ' row' : '');
+  opts.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.innerHTML = richLabel(label);
+    b.onclick = () => {
+      box.querySelectorAll('button').forEach(x => x.disabled = true);
+      b.classList.add('picked');
+      onPick(i, b, box);
+    };
+    box.appendChild(b);
+  });
+  bubble.appendChild(box);
+  scrollDown();
+  return box;
+}
 
-  if (!hasAny) {
-    cfgBtn.textContent = '⚙️ 設定 Key';
-    cfgBtn.classList.add('active');
-    engineStatus.textContent = '尚未設定 API Key · 點右上角連線';
-  } else {
-    cfgBtn.textContent = `⚙️ ${PROVIDERS[active].label}`;
-    cfgBtn.classList.remove('active');
-    engineStatus.textContent = `引擎：${PROVIDERS[active].label} (${activeModel})`;
+function setInputLocked(locked, placeholder) {
+  t.disabled = locked;
+  send.disabled = locked && !busy;
+  t.placeholder = placeholder || (profile && profile.level === 1
+    ? '有什麼不懂的直接問，例：什麼是大盲？'
+    : '丟手牌、位置、行動線給小撲，例：BTN AJo 被 BB 3-Bet…');
+}
+
+/* ---------------- 標頭狀態 ---------------- */
+function updateHeader() {
+  const lvl = profile ? profile.level : 0;
+  const pips = [1, 2, 3, 4].map(n => `<i class="${n <= lvl ? 'on' : ''}"></i>`).join('');
+  levelBtn.innerHTML = `<span class="pips" aria-hidden="true">${pips}</span>${profile ? LEVELS[lvl].name : '程度'}`;
+  levelBtn.setAttribute('aria-label', profile ? `目前程度：${LEVELS[lvl].name}，第 ${lvl} 級，點擊調整` : '程度設定');
+}
+
+/* ---------------- 課程按鈕 ---------------- */
+function renderChips() {
+  chipBox.innerHTML = '';
+  if (!profile) { chipBox.style.display = 'none'; return; }
+  chipBox.style.display = 'flex';
+  const lv = LEVELS[profile.level];
+  const done = getDoneLessons(profile.level);
+  const label = document.createElement('span');
+  label.className = 'chip-label';
+  const core = lv.lessons.filter(l => !l.practice).length;
+  const coreDone = done.filter(i => lv.lessons[i] && !lv.lessons[i].practice).length;
+  label.innerHTML = `${esc(lv.name)}課程 <b>${coreDone}/${core}</b>`;
+  chipBox.appendChild(label);
+  const nextIdx = nextLessonIdx();
+  const mkChip = (text, cls, onclick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.innerHTML = richLabel(text) + (cls === 'done' ? '<span class="sr-only">（已完成）</span>' : cls === 'next' ? '<span class="sr-only">（建議下一堂）</span>' : '');
+    b.onclick = () => { if (!busy && !quizActive) onclick(); };
+    chipBox.appendChild(b);
+  };
+  if (nextIdx < 0) mkChip('🎓 接下來學什麼', 'next', showGraduation);
+  lv.lessons.forEach((L, idx) => {
+    const isDone = done.includes(idx) && !L.practice;
+    const step = getStep(profile.level, idx);
+    const partial = !isDone && !L.practice && step > 0 ? ` · ${step}/${L.steps.length}` : '';
+    mkChip((isDone ? '✓ ' : '') + L.t + partial, isDone ? 'done' : idx === nextIdx ? 'next' : '', () => startLesson(idx));
+  });
+  mkChip('🃏 實戰復盤', 'review', openReviewForm);
+  mkChip('🎯 翻前練習', 'review', startDrill);
+  mkChip('📊 範圍表', 'review', () => showRangeChart());
+}
+
+/* ---------------- 分段課程 ---------------- */
+// current 記錄目前在做什麼，用來在自由提問後提供「回到課程／繼續復盤」按鈕
+let current = null; // {kind:'lesson', idx, step} | {kind:'practice', idx} | {kind:'review', i}
+
+function nextLessonIdx() {
+  const lv = LEVELS[profile.level];
+  const done = getDoneLessons(profile.level);
+  return lv.lessons.findIndex((L, i) => !L.practice && !done.includes(i));
+}
+
+function startLesson(idx) {
+  const L = LEVELS[profile.level].lessons[idx];
+  if (L.practice) return askPractice(idx);
+  let step = getStep(profile.level, idx);
+  if (step >= L.steps.length) step = 0;
+  teachStep(idx, step);
+}
+
+function teachStep(idx, step) {
+  const level = profile.level, lv = LEVELS[level], L = lv.lessons[idx], N = L.steps.length;
+  const rest = L.steps.slice(step + 1);
+  const prompt =
+    `【課程】${L.t}・第 ${step + 1}/${N} 段：${L.steps[step]}\n` +
+    `只講這一段，最多 ${lv.maxLines} 行。` +
+    (rest.length ? `後面的段落（${rest.join('、')}）這次先不要講。` : '這是本課最後一段，最後用一句話把整課串起來。') +
+    '結尾不要出題，講完之後會有小測驗。';
+  current = { kind: 'lesson', idx, step, material: '' };
+  ask(prompt, {
+    display: `📖 ${L.t}｜第 ${step + 1}/${N} 段：${L.steps[step]}`,
+    after: (bub, reply) => {
+      if (step + 1 >= N) { markLessonDone(level, idx); setStep(level, idx, 0); }
+      else setStep(level, idx, step + 1);
+      renderChips();
+      current.material = reply;
+      lessonFollowUp(bub, idx, step);
+    }
+  });
+}
+
+// 「下一段／下一課／畢業」這顆按鈕
+function nextStepAction(idx, step) {
+  const lv = LEVELS[profile.level], L = lv.lessons[idx], N = L.steps.length;
+  if (step + 1 < N) return [`▶ 下一段：${L.steps[step + 1]}`, () => teachStep(idx, step + 1)];
+  const next = nextLessonIdx();
+  if (next >= 0) return [`▶ 下一課：${lv.lessons[next].t}`, () => startLesson(next)];
+  return ['🎓 課程全部完成，看看接下來', showGraduation];
+}
+
+function reExplain(idx, step) {
+  ask('剛剛這段我還不太懂，請換個比喻或例子，用更短的方式再講一次同樣的內容，不要往後講，結尾不要出題。', {
+    display: '🔁 換個方式再講一次',
+    after: (b, reply) => { current = { kind: 'lesson', idx, step, material: reply }; lessonFollowUp(b, idx, step); }
+  });
+}
+
+// 每段教完：先建議做小測驗，也可以跳過
+function lessonFollowUp(bub, idx, step) {
+  const [nextLabel, nextAct] = nextStepAction(idx, step);
+  const opts = [`📝 小測驗（${QUIZ_COUNT} 題）`, nextLabel.replace('▶ ', '▶ 跳過，'), '🔁 換個方式再講', '🙋 我有問題'];
+  const acts = [
+    () => startStepQuiz(idx, step),
+    nextAct,
+    () => reExplain(idx, step),
+    () => { t.focus(); t.placeholder = '直接打你的問題，問完可以按「回到課程」…'; }
+  ];
+  addOptions(bub, opts, i => acts[i](), { row: true });
+}
+
+/* ---------------- 每段的小測驗（AI 出題） ---------------- */
+const QUIZ_COUNT = 3;
+
+function parseQuiz(text) {
+  let s = String(text).replace(/```(?:json)?/gi, '');
+  const a = s.indexOf('['), b = s.lastIndexOf(']');
+  if (a < 0 || b <= a) throw new Error('沒有找到題目');
+  const list = JSON.parse(s.slice(a, b + 1));
+  const ok = (Array.isArray(list) ? list : []).filter(q =>
+    q && typeof q.q === 'string' && Array.isArray(q.options) &&
+    q.options.length >= 2 && q.options.length <= 5 && q.options.every(o => typeof o === 'string') &&
+    Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length);
+  if (!ok.length) throw new Error('題目格式不正確');
+  return ok.slice(0, QUIZ_COUNT);
+}
+
+async function startStepQuiz(idx, step) {
+  if (busy || quizActive) return;
+  const lv = LEVELS[profile.level], L = lv.lessons[idx];
+  const topic = L.steps[step];
+  const material = (current && current.kind === 'lesson' && current.idx === idx && current.step === step && current.material) || '';
+  const prompt =
+    `請針對「${L.t}／${topic}」出 ${QUIZ_COUNT} 題單選題，確認學員有沒有學會。學員程度：${lv.name}。\n` +
+    '規則：每題 3–4 個選項、只有一個正確；題目短、貼近實戰牌局；只考這一段教過的觀念；選項順序打亂，正確答案不要都在同一個位置；每題附一句 30 字內的解析。\n' +
+    '只輸出 JSON 陣列，不要任何其他文字或 Markdown，格式：\n' +
+    '[{"q":"題目","options":["選項1","選項2","選項3"],"answer":0,"explain":"解析"}]\n' +
+    'answer 是正確選項的索引（從 0 開始）。' +
+    (material ? `\n\n這一段的教學內容：\n${material}` : '');
+  const system = KB + '\n' + lv.prompt + '\n【本次任務】你在出測驗題。忽略行數與分段規則，只輸出合法 JSON。';
+
+  abortCtl = new AbortController();
+  setThinking(true);
+  const bub = addTyping('小撲在出題…');
+  let questions;
+  try {
+    questions = parseQuiz(await complete([{ role: 'user', content: prompt }], system,
+      m => { bub.innerHTML = typingHTML(`${m} 塞車，換下一個模型…`); }));
+  } catch (e) {
+    if (isAbort(e)) {
+      bub.parentElement.remove();
+      announce('已停止出題');
+      const b = add('bot', '好，先不考。');
+      lessonFollowUp(b, idx, step);
+    } else {
+      bub.removeAttribute('aria-busy');
+      bub.innerHTML = md(e instanceof SyntaxError || /題目/.test(e.message)
+        ? '出題時格式跑掉了，再試一次通常就好。'
+        : errorText(e));
+      lessonFollowUp(bub, idx, step);
+    }
+    return;
+  } finally {
+    abortCtl = null;
+    setThinking(false);
+  }
+  bub.parentElement.remove();
+  runQuiz(questions, topic,
+    score => quizResult(idx, step, score, questions.length),
+    (score, answered) => {
+      const b = add('bot', answered ? `先停在這。前 ${answered} 題答對 ${score} 題。` : '好，先不考。');
+      lessonFollowUp(b, idx, step);
+    });
+}
+
+function runQuiz(questions, topic, onDone, onQuit) {
+  quizActive = true;
+  setInputLocked(true, '點選上方選項作答…');
+  let i = 0, score = 0, ended = false;
+  const finish = () => { quizActive = false; setInputLocked(false); };
+  const askOne = () => {
+    const q = questions[i];
+    const dots = questions.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'cur' : ''}"></i>`).join('');
+    const bubble = document.createElement('div');
+    bubble.className = 'm bot';
+    bubble.innerHTML =
+      `<div class="qno"><span>小測驗・${esc(topic)}</span><span>${i + 1} / ${questions.length}</span></div>` +
+      `<div class="dots" aria-hidden="true">${dots}</div>` +
+      `<div class="q-title">${inl(esc(q.q))}</div>`;
+    mount(bubble, 'bot');
+    const box = addOptions(bubble, q.options, (pick, btn, box) => {
+      quit.remove();
+      const right = pick === q.answer;
+      if (right) score++;
+      markAnswer(box, pick, q.answer);
+      add('me', q.options[pick]);
+      add('bot', (right ? '**對。** ' : '**不對。** ') + (right ? '' : `正確答案是「${q.options[q.answer]}」。`) + (q.explain || ''));
+      i++;
+      setTimeout(() => {
+        if (ended) return;
+        if (i < questions.length) askOne(); else { ended = true; finish(); onDone(score); }
+      }, 350);
+    });
+    const quit = document.createElement('button');
+    quit.type = 'button';
+    quit.className = 'quit';
+    quit.textContent = '結束測驗';
+    quit.onclick = () => {
+      if (ended) return;
+      ended = true;
+      box.querySelectorAll('button').forEach(x => x.disabled = true);
+      quit.remove();
+      finish();
+      if (onQuit) onQuit(score, i);
+    };
+    bubble.appendChild(quit);
+  };
+  askOne();
+}
+
+function quizResult(idx, step, score, total) {
+  const pass = score >= Math.ceil(total * 2 / 3);
+  const [nextLabel, nextAct] = nextStepAction(idx, step);
+  const bub = add('bot',
+    `**小測驗 ${score} / ${total}**　` +
+    (score === total ? '全對，這段你掌握了。' : pass ? '過關，錯的那題記一下就好。' : '這段還沒穩，建議換個方式再聽一次。'));
+  const opts = pass
+    ? [nextLabel, '📝 再出一組題', '🔁 換個方式再講']
+    : ['🔁 換個方式再講', '📝 再出一組題', nextLabel.replace('▶ ', '▶ 還是繼續：')];
+  const acts = pass
+    ? [nextAct, () => startStepQuiz(idx, step), () => reExplain(idx, step)]
+    : [() => reExplain(idx, step), () => startStepQuiz(idx, step), nextAct];
+  addOptions(bub, opts, i => acts[i](), { row: true });
+}
+
+function askPractice(idx) {
+  const lv = LEVELS[profile.level];
+  current = { kind: 'practice', idx };
+  ask(`【練習】出一題適合「${lv.name}」程度的練習題。只出題目和選項（或要我回答的問題），不要給答案，也不要提示，等我回答後再講解。`, {
+    display: '✏️ 出一題練習給我',
+    after: bub => {
+      markLessonDone(profile.level, idx);
+      renderChips();
+      const hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = '在下面輸入框打你的答案 ↓';
+      bub.appendChild(hint);
+      autoFocus();
+      t.placeholder = '打你的答案…';
+    }
+  });
+}
+
+// 自由提問後，依目前狀態補一顆「回到…」按鈕
+function resumeButton(bub) {
+  if (!current) return;
+  if (current.kind === 'lesson') {
+    const { idx, step } = current;
+    const L = LEVELS[profile.level].lessons[idx];
+    if (!L) return;
+    addOptions(bub, ['↩ 回到課程', '🔁 換個方式再講'], i => i === 0
+      ? lessonFollowUpNow(idx, step)
+      : reExplain(idx, step),
+      { row: true });
+  } else if (current.kind === 'practice') {
+    addOptions(bub, ['✏️ 再來一題', '📚 回到課程'], i => i === 0 ? askPractice(current.idx) : backToCourse(), { row: true });
+  } else if (current.kind === 'review' && reviewState) {
+    reviewFollowUp(bub, current.i);
   }
 }
+function lessonFollowUpNow(idx, step) {
+  const bub = add('bot', '好，繼續。');
+  lessonFollowUp(bub, idx, step);
+}
+function backToCourse() {
+  current = null;
+  const next = nextLessonIdx();
+  if (next < 0) return showGraduation();
+  const L = LEVELS[profile.level].lessons[next];
+  const bub = add('bot', `下一課是 **${L.t}**。`);
+  addOptions(bub, ['▶ 開始'], () => startLesson(next), { row: true });
+}
 
-function renderModelChips(list) {
-  modelChips.innerHTML = '';
-  const current = apiModelInput.value.trim();
-  list.forEach(id => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'm-chip' + (id === current ? ' sel' : '');
-    btn.textContent = id;
-    btn.onclick = () => {
-      apiModelInput.value = id;
-      renderModelChips(list);
-    };
-    modelChips.appendChild(btn);
+/* ---------------- 課程完成後 ---------------- */
+function showGraduation() {
+  current = null;
+  const level = profile.level, lv = LEVELS[level], up = LEVELS[level + 1];
+  const card = document.createElement('div');
+  card.className = 'm bot';
+  card.innerHTML =
+    `<div class="lv-card grad"><div class="lv-top"><span class="lv-name">🎓 ${esc(lv.name)}課程完成</span><span class="lv-step">第 ${level} 級</span></div>` +
+    `<div class="lv-desc">${up ? `觀念都過了一遍。接下來可以升到「${esc(up.name)}」，或先拿實戰牌局練手感。` : '最高一級的專題都過完了。接下來靠實戰牌局磨，我陪你一手一手拆。'}</div></div>` +
+    md('**建議下一步：**\n- **🃏 實戰復盤**：貼一手你打過的牌，我一條街一條街拆\n- **✏️ 練習題**：鞏固這一級的觀念' + (up ? `\n- **⬆ 升級**：進入「${up.name}」課程` : ''));
+  mount(card, 'bot');
+  const opts = ['🃏 實戰復盤', '✏️ 練習題'];
+  if (up) opts.push(`⬆ 升到「${up.name}」`);
+  addOptions(card, opts, i => {
+    if (i === 0) openReviewForm();
+    else if (i === 1) askPractice(lv.lessons.findIndex(L => L.practice));
+    else applyLevel(level + 1, { self: profile.self ?? null, correct: profile.correct ?? null, source: 'graduate' });
+  }, { row: true });
+}
+
+/* ---------------- 實戰復盤 ---------------- */
+/* ---------------- 翻前範圍（與 KB 的 RFI 表一致，教學簡化版） ---------------- */
+const RANKS = 'AKQJT98765432';
+const RFI_POS = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+const RFI_TEXT = {
+  UTG: { core: 'AA-66,AKs-ATs,KQs-KJs,QJs,JTs,T9s,AKo-AQo,KQo', edge: '55,A9s,A5s,98s' },
+  HJ:  { core: 'AA-55,AKs-A8s,A5s-A4s,KQs-KTs,QJs-QTs,JTs,T9s,98s,AKo-AJo,KQo', edge: '44,A7s-A6s,K9s,87s,KJo' },
+  CO:  { core: 'AA-33,AKs-A2s,KQs-K8s,QJs-Q9s,JTs-J9s,T9s-T8s,98s,87s,76s,AKo-ATo,KQo-KJo,QJo', edge: '22,K7s,Q8s,65s,A9o,JTo' },
+  BTN: { core: 'AA-22,AKs-A2s,KQs-K2s,QJs-Q5s,JTs-J7s,T9s-T7s,98s-96s,87s-86s,76s-75s,65s-64s,54s,AKo-A7o,KQo-K9o,QJo-Q9o,JTo-J9o,T9o', edge: 'A6o-A4o,Q4s-Q2s,98o,87o' },
+  SB:  { core: 'AA-22,AKs-A2s,KQs-K4s,QJs-Q6s,JTs-J7s,T9s-T7s,98s-96s,87s-86s,76s-75s,65s,54s,AKo-A8o,KQo-K9o,QJo-Q9o,JTo-J9o,T9o', edge: 'A7o-A5o,K3s-K2s,87o' }
+};
+const POS_NAME = { UTG: 'UTG（槍口）', HJ: 'HJ', CO: 'CO（關煞）', BTN: 'BTN（按鈕）', SB: 'SB（小盲）' };
+
+// 'AKs-ATs' → ['AKs','AQs','AJs','ATs']；'AA-66' → 對子；單一手牌照收
+function expandRange(text) {
+  const out = new Set();
+  for (const tok of text.split(',').map(s => s.trim()).filter(Boolean)) {
+    const [a, b] = tok.split('-');
+    if (!b) { out.add(a); continue; }
+    if (a[0] === a[1]) { // 對子
+      for (let i = RANKS.indexOf(a[0]); i <= RANKS.indexOf(b[0]); i++) out.add(RANKS[i] + RANKS[i]);
+    } else {
+      const hi = a[0], kind = a[2];
+      for (let i = RANKS.indexOf(a[1]); i <= RANKS.indexOf(b[1]); i++) out.add(hi + RANKS[i] + kind);
+    }
+  }
+  return out;
+}
+const RFI = {};
+for (const p of RFI_POS) RFI[p] = { core: expandRange(RFI_TEXT[p].core), edge: expandRange(RFI_TEXT[p].edge) };
+
+// 13×13 格子第 r 列第 c 欄的手牌代號（右上同花、左下不同花）
+function cellHand(r, c) {
+  if (r === c) return RANKS[r] + RANKS[r];
+  return r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o';
+}
+function handCombos(h) { return h.length === 2 ? 6 : h[2] === 's' ? 4 : 12; }
+function rfiClass(pos, h) { return RFI[pos].core.has(h) ? 'r' : RFI[pos].edge.has(h) ? 'e' : 'f'; }
+function rfiPct(pos) {
+  let core = 0, edge = 0;
+  RFI[pos].core.forEach(h => core += handCombos(h));
+  RFI[pos].edge.forEach(h => edge += handCombos(h));
+  return { core: Math.round(core / 13.26), all: Math.round((core + edge) / 13.26) };
+}
+const ALL_HANDS = [];
+for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) ALL_HANDS.push(cellHand(r, c));
+
+function rangeGridHTML(pos, hl) {
+  let cells = '';
+  for (let r = 0; r < 13; r++) for (let c = 0; c < 13; c++) {
+    const h = cellHand(r, c);
+    cells += `<i class="${rfiClass(pos, h)}${h === hl ? ' hl' : ''}">${h}</i>`;
+  }
+  const pct = rfiPct(pos);
+  const sr = `${pos} 開池範圍，約 ${pct.core}% 到 ${pct.all}%。核心：${RFI_TEXT[pos].core.replace(/-/g, '到')}。邊緣：${RFI_TEXT[pos].edge.replace(/-/g, '到')}。` +
+    (hl ? `${hl} 在這個位置是${{ r: '開池牌', e: '邊緣牌', f: '棄牌' }[rfiClass(pos, hl)]}。` : '');
+  return `<div class="rg-grid" aria-hidden="true">${cells}</div>` +
+    `<div class="rg-legend" aria-hidden="true"><span><i class="r"></i>開池加注</span><span><i class="e"></i>邊緣（看桌況）</span><span><i class="f"></i>棄牌</span><span class="rg-pct">圖中約 ${pct.core}–${pct.all}%</span></div>` +
+    `<p class="sr-only">${sr}</p>`;
+}
+// 範圍圖（上方可切換位置）。hl = 要標出來的手牌
+function rangeHTML(pos, hl = '') {
+  if (!RFI[pos]) pos = 'BTN';
+  const tabs = RFI_POS.map(p => `<button type="button" class="rg-tab" data-pos="${p}" aria-pressed="${p === pos}">${p}</button>`).join('');
+  return `<div class="rg" data-hl="${hl}"><div class="rg-head"><b>翻前開池範圍</b><span>6 人桌 · 100bb · 前面都棄牌 · 教學簡化版（偏緊）</span></div>` +
+    `<div class="rg-tabs" role="group" aria-label="選擇位置">${tabs}</div><div class="rg-body">${rangeGridHTML(pos, hl)}</div></div>`;
+}
+// 切換位置（事件委派，連恢復的舊對話也能點）
+log.addEventListener('click', e => {
+  const tab = e.target.closest('.rg-tab');
+  if (!tab) return;
+  const rg = tab.closest('.rg');
+  rg.querySelectorAll('.rg-tab').forEach(b => b.setAttribute('aria-pressed', String(b === tab)));
+  rg.querySelector('.rg-body').innerHTML = rangeGridHTML(tab.dataset.pos, rg.dataset.hl);
+  announce(`已切換到 ${tab.dataset.pos} 範圍`);
+});
+
+function showRangeChart(pos = 'BTN') {
+  if (busy || quizActive) return;
+  const card = document.createElement('div');
+  card.className = 'm bot wide';
+  card.innerHTML = md('**📊 翻前範圍表**\n前面的人都棄牌、輪到你第一個進場時，各位置可以「加注開池」的牌。點上方切換位置。') + rangeHTML(pos);
+  mount(card, 'bot');
+  addOptions(card, ['🎯 用範圍表練習', '🙋 問小撲'], i => i === 0 ? startDrill()
+    : (t.focus(), t.placeholder = '問範圍的問題，例：為什麼 BTN 可以開 K2s？'), { row: true });
+}
+
+/* ---------------- 翻前快速練習（不用 AI，照範圍表判定） ---------------- */
+const STORE_DRILL = 'xiaopu_drill';
+function getDrillStats() { try { return JSON.parse(localStorage.getItem(STORE_DRILL)) || { n: 0, right: 0 }; } catch { return { n: 0, right: 0 }; } }
+let drill = null;
+
+// 隨機手牌：會因位置而改變答案的牌出現機率較高（最有練習價值）
+function drillPick() {
+  const weights = ALL_HANDS.map(h => {
+    const cls = RFI_POS.map(p => rfiClass(p, h));
+    if (cls.every(c => c === 'f')) return 0.8;
+    if (cls.every(c => c === 'r')) return 0.7;
+    return 3;
   });
+  let x = Math.random() * weights.reduce((a, b) => a + b, 0);
+  let h = ALL_HANDS[ALL_HANDS.length - 1];
+  for (let i = 0; i < ALL_HANDS.length; i++) { x -= weights[i]; if (x <= 0) { h = ALL_HANDS[i]; break; } }
+  const pos = RFI_POS[Math.floor(Math.random() * RFI_POS.length)];
+  const S = 'shdc', s1 = S[Math.floor(Math.random() * 4)];
+  let s2 = s1;
+  if (h[2] !== 's') { while (s2 === s1) s2 = S[Math.floor(Math.random() * 4)]; }
+  return { pos, hand: h, cards: h[0] + SUITS[s1] + h[1] + SUITS[s2] };
 }
 
-function renderSavedPills() {
-  const keys = getKeys();
-  savedPills.innerHTML = '';
-  Object.entries(PROVIDERS).forEach(([id, cfg]) => {
-    const span = document.createElement('span');
-    const ok = !!keys[id];
-    span.className = 'pill' + (ok ? ' on' : '');
-    span.textContent = ok ? `✓ ${cfg.label} 已存` : `${cfg.label} 未設`;
-    span.onclick = () => {
-      providerSelect.value = id;
-      syncModalFields(id);
-    };
-    savedPills.appendChild(span);
-  });
+function startDrill() {
+  if (busy || quizActive) return;
+  current = null;
+  drill = { n: 0, right: 0 };
+  quizActive = true;
+  setInputLocked(true, '點選上方的動作…');
+  add('bot', '**🎯 翻前快速練習**\n前面的人都棄牌，輪到你。只要決定：**加注開池**還是**棄牌**。\n照範圍表判分，不用等 AI，可以一直刷。');
+  drillHand();
 }
 
-function syncModalFields(providerId) {
-  const cfg = PROVIDERS[providerId];
-  const keys = getKeys();
-  const models = getModels();
-
-  apiKeyInput.value = keys[providerId] || '';
-  apiKeyInput.placeholder = cfg.placeholder;
-  apiModelInput.value = models[providerId] || cfg.defaultModel;
-  keyLink.href = cfg.keyUrl;
-  detectMsg.textContent = '';
-
-  const list = liveModelCache[providerId] || cfg.presets;
-  renderModelChips(list);
+function drillHand() {
+  const d = drillPick();
+  drill.cur = d;
+  const bubble = document.createElement('div');
+  bubble.className = 'm bot';
+  bubble.innerHTML =
+    `<div class="qno"><span>翻前練習</span><span>第 ${drill.n + 1} 手${drill.n ? ` · 對 ${drill.right}/${drill.n}` : ''}</span></div>` +
+    `<div class="drill-seat">${inl(esc(`你在 **${POS_NAME[d.pos]}**`))}<span class="hole">${cardsHTML(d.cards)}</span><span class="hand-code">${d.hand}</span></div>`;
+  mount(bubble, 'bot');
+  const box = addOptions(bubble, ['🔺 加注開池', '✕ 棄牌'], pick => {
+    quit.remove();
+    drillAnswer(d, pick === 0, box);
+  }, { row: true });
+  box.classList.add('drill-opts');
+  const quit = document.createElement('button');
+  quit.type = 'button';
+  quit.className = 'quit';
+  quit.textContent = '結束練習';
+  quit.onclick = () => { box.querySelectorAll('button').forEach(x => x.disabled = true); quit.remove(); endDrill(); };
+  bubble.appendChild(quit);
+  if (hasMouse) box.querySelector('button').focus({ preventScroll: true });
 }
 
-function openModal() {
-  const active = getActiveProvider();
-  providerSelect.value = active;
-  syncModalFields(active);
-  renderSavedPills();
-  modal.classList.add('open');
+function drillAnswer(d, raised, box) {
+  const cls = rfiClass(d.pos, d.hand);
+  const right = cls === 'e' || (cls === 'r') === raised;
+  drill.n++; if (right) drill.right++;
+  const st = getDrillStats(); st.n++; if (right) st.right++;
+  localStorage.setItem(STORE_DRILL, JSON.stringify(st));
+  const btns = box.querySelectorAll('button');
+  const pickIdx = raised ? 0 : 1;
+  btns[pickIdx].classList.remove('picked');
+  btns[pickIdx].classList.add(right ? 'right' : 'wrong');
+  btns[pickIdx].insertAdjacentHTML('beforeend', `<span class="sr-only">（你的選擇，${right ? '正確' : '錯誤'}）</span>`);
+
+  const openAt = RFI_POS.filter(p => rfiClass(p, d.hand) !== 'f');
+  const firstOpen = openAt[0];
+  let msg;
+  if (cls === 'e') {
+    msg = `**都可以。** ${d.hand} 在 ${d.pos} 是**邊緣牌**：後面的人被動、愛棄牌就開；後面有激進的 3-Bet 玩家就丟。`;
+  } else if (cls === 'r') {
+    msg = right
+      ? `**對。** ${d.hand} 在 ${d.pos} 是標準開池牌。`
+      : `**太緊了。** ${d.hand} 在 ${d.pos} 該開。` +
+        (firstOpen !== d.pos ? `它從 ${firstOpen} 開始就能開。` : '這是任何位置都開的牌。');
+  } else {
+    const later = openAt.filter(p => RFI_POS.indexOf(p) > RFI_POS.indexOf(d.pos) && p !== 'SB');
+    const hint = openAt.length === 0 ? '這手在任何位置都不開。'
+      : later.length ? `換到 **${later[0]}** 就可以開——位置越後面，能玩的牌越多。`
+      : openAt.includes('SB') ? '只有在 SB 對 BB 單挑時才勉強能開。' : '';
+    msg = (right ? `**對。** ${d.hand} 在 ${d.pos} 該丟。` : `**太鬆了。** ${d.hand} 在 ${d.pos} 該丟。`) + hint;
+  }
+  announce(right ? '答對了' : '答錯了');
+  add('me', raised ? '加注開池' : '棄牌');
+  const fb = add('bot', msg);
+  fb.classList.add('wide');
+  const det = document.createElement('details');
+  det.className = 'rg-wrap';
+  det.innerHTML = `<summary>看 ${d.pos} 範圍表（${d.hand} 已框出）</summary>` + rangeHTML(d.pos, d.hand);
+  if (!right) det.open = true;
+  fb.appendChild(det);
+  addOptions(fb, ['▶ 下一手', '🙋 問小撲為什麼', '結束練習'], i => {
+    if (i === 0) drillHand();
+    else if (i === 1) {
+      endDrill(true);
+      ask(`【翻前練習】6 人桌 100bb，前面都棄牌，我在 ${d.pos} 拿 ${d.cards}（${d.hand}）。我選了「${raised ? '加注開池' : '棄牌'}」，範圍表把這手算作「${{ r: '開池牌', e: '邊緣牌', f: '棄牌' }[cls]}」。照我的程度解釋為什麼，以及位置怎麼影響這手牌。`,
+        { display: `🙋 ${d.pos} 的 ${d.cards} 為什麼${{ r: '要開', e: '算邊緣', f: '要丟' }[cls]}？` });
+    } else endDrill();
+  }, { row: true });
 }
 
-function closeModal() {
-  modal.classList.remove('open');
+function endDrill(silent) {
+  quizActive = false;
+  setInputLocked(false);
+  const st = getDrillStats();
+  if (!silent && drill) {
+    const b = add('bot', drill.n
+      ? `練習結束：這輪 **${drill.right}/${drill.n}**。累計正確率 ${Math.round(st.right / st.n * 100)}%（${st.n} 手）。`
+      : '好，先不練。');
+    addOptions(b, ['🎯 再練一輪', '📊 看範圍表', '📚 回到課程'], i => i === 0 ? startDrill() : i === 1 ? showRangeChart() : backToCourse(), { row: true });
+  }
+  drill = null;
 }
 
-function initWelcome() {
-  log.innerHTML = '';
-  hist = [];
-  chipBox.style.display = 'flex';
-  add('bot', '坐。\n我是**小撲**。別管我戴墨鏡，你的牌我不看，我只看你的決策。\n\n我會帶你把打法磨成接近 GTO：**混合頻率、多種尺度下注、用對手行動線決定 Hero Call**，再教你什麼時候該偏離、怎麼剝削。\n\n- 丟我**位置＋手牌＋行動線＋下注額**，我給結論再拆理由\n- 若晚間尖峰遇到塞車，系統會自動偵測並切換同組 Key 下的可用備援模型（含 Gemma 3）');
+/* ---------------- 撲克牌顯示 ---------------- */
+// 'A♠K♦' → 小牌面
+function cardsHTML(str) {
+  const SN = { '♠': ['s', '黑桃'], '♥': ['h', '紅心'], '♦': ['d', '方塊'], '♣': ['c', '梅花'] };
+  return (str.match(/[2-9TJQKA][♠♥♦♣]/g) || []).map(c =>
+    `<span class="pc suit ${SN[c[1]][0]}"><span aria-hidden="true">${c[0]}${c[1]}</span><span class="sr-only">${SN[c[1]][1]}${c[0]}</span></span>`).join('');
 }
 
-async function fetchModelsForProvider(providerId, apiKey) {
-  const cfg = PROVIDERS[providerId];
-  const key = cleanKey(apiKey);
-  if (!key) throw new Error('請先貼上 API Key');
+/* ---------------- 實戰復盤（選牌器） ---------------- */
+let reviewState = null; // { hand, streets: ['翻牌前', ...], i }
+const SUITS = { s: '♠', h: '♥', d: '♦', c: '♣' };
+// AsKd → A♠K♦（只處理牌面與手牌欄位）
+function prettyCards(s) {
+  // 只轉換「整串都是牌」的片段，例如 AsKd、Ks8d3c，避免誤改一般英文字
+  return (s || '').replace(
+    /(^|[^A-Za-z0-9])((?:(?:10|[2-9TJQKAtjqka])[shdcSHDC])+)(?=$|[^A-Za-z0-9])/g,
+    (_, pre, run) => pre + run.replace(/(10|[2-9TJQKA])([shdc])/gi,
+      (__, r, su) => (r === '10' ? 'T' : r.toUpperCase()) + SUITS[su.toLowerCase()]));
+}
 
-  if (cfg.type === 'gemini') {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {
-      mode: 'cors',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer'
+// 選牌器：點空格 → 選點數 → 選花色；已用過的牌不能再選
+const CARD_FIELDS = [['hand', 2, '你的手牌'], ['flop', 3, '翻牌'], ['turn', 1, '轉牌'], ['river', 1, '河牌']];
+const SUIT_ORDER = ['s', 'h', 'd', 'c'];
+const SUIT_CN = { s: '黑桃', h: '紅心', d: '方塊', c: '梅花' };
+
+function slotsHTML(field, n, label) {
+  return `<div class="slots" data-field="${field}">` +
+    Array.from({ length: n }, (_, i) =>
+      `<button type="button" class="slot" data-field="${field}" data-i="${i}" aria-label="${label}第 ${i + 1} 張：未選">?</button>`).join('') +
+    '</div>';
+}
+
+function makeCardPicker(box) {
+  const cards = {};
+  CARD_FIELDS.forEach(([f, n]) => cards[f] = Array(n).fill(null));
+  const order = CARD_FIELDS.flatMap(([f, n]) => Array.from({ length: n }, (_, i) => [f, i]));
+  const labelOf = Object.fromEntries(CARD_FIELDS.map(([f, , l]) => [f, l]));
+  let active = null, pr = null, ps = null;
+
+  const panel = document.createElement('div');
+  panel.className = 'picker';
+  panel.setAttribute('role', 'group');
+  panel.innerHTML =
+    `<div class="pk-title"></div>` +
+    `<div class="pk-ranks">${[...RANKS].map(r => `<button type="button" data-r="${r}" aria-label="${r === 'T' ? '10' : r}">${r}</button>`).join('')}</div>` +
+    `<div class="pk-suits">${SUIT_ORDER.map(s => `<button type="button" class="suit ${s}" data-s="${s}" aria-label="${SUIT_CN[s]}"><span aria-hidden="true">${SUITS[s]}</span></button>`).join('')}</div>` +
+    `<div class="pk-acts"><button type="button" data-act="clear">清除這張</button><button type="button" data-act="close">完成</button></div>`;
+
+  const used = () => {
+    const u = new Set();
+    order.forEach(([f, i]) => { if (cards[f][i] && !(active && active[0] === f && active[1] === i)) u.add(cards[f][i]); });
+    return u;
+  };
+  const refresh = () => {
+    const u = used();
+    panel.querySelectorAll('[data-r]').forEach(b => {
+      b.classList.toggle('on', b.dataset.r === pr);
+      b.disabled = ps ? u.has(b.dataset.r + ps) : SUIT_ORDER.every(x => u.has(b.dataset.r + x));
     });
-    const data = await res.json();
-    if (!res.ok) throw { status: res.status, message: data?.error?.message || `HTTP ${res.status}` };
+    panel.querySelectorAll('[data-s]').forEach(b => {
+      b.classList.toggle('on', b.dataset.s === ps);
+      b.disabled = pr ? u.has(pr + b.dataset.s) : [...RANKS].every(r => u.has(r + b.dataset.s));
+    });
+    if (active) panel.querySelector('.pk-title').textContent = `${labelOf[active[0]]}第 ${active[1] + 1} 張：先選點數，再選花色`;
+  };
+  const paintSlot = (f, i) => {
+    const b = box.querySelector(`.slot[data-field="${f}"][data-i="${i}"]`);
+    const c = cards[f][i];
+    b.className = 'slot' + (c ? ' filled suit ' + c[1] : '') + (active && active[0] === f && active[1] === i ? ' active' : '');
+    b.innerHTML = c ? `<span aria-hidden="true">${c[0]}${SUITS[c[1]]}</span>` : '?';
+    b.setAttribute('aria-label', `${labelOf[f]}第 ${i + 1} 張：${c ? SUIT_CN[c[1]] + (c[0] === 'T' ? '10' : c[0]) : '未選'}`);
+  };
+  const open = (f, i) => {
+    const prev = active;
+    active = [f, i]; pr = ps = null;
+    if (prev) paintSlot(...prev);
+    paintSlot(f, i);
+    const cf = box.querySelector(`.slots[data-field="${f}"]`).closest('.cf');
+    (cf.closest('.street, .rv-row') || cf).after(panel);
+    refresh();
+    const first = panel.querySelector('[data-r]:not(:disabled)');
+    if (first) first.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'nearest' });
+  };
+  const close = () => {
+    const prev = active;
+    active = null; pr = ps = null;
+    if (prev) { paintSlot(...prev); box.querySelector(`.slot[data-field="${prev[0]}"][data-i="${prev[1]}"]`).focus({ preventScroll: true }); }
+    panel.remove();
+  };
+  const commit = () => {
+    const [f, i] = active;
+    cards[f][i] = pr + ps;
+    announce(`${labelOf[f]}第 ${i + 1} 張：${SUIT_CN[ps]}${pr === 'T' ? '10' : pr}`);
+    paintSlot(f, i);
+    // 同一欄還有空格就自動跳過去，選滿就收起來
+    const j = cards[f].findIndex(c => !c);
+    if (j >= 0) open(f, j); else close();
+  };
 
-    const list = (data.models || [])
+  box.addEventListener('click', e => {
+    const slot = e.target.closest('.slot');
+    if (slot && !slot.disabled) { open(slot.dataset.field, Number(slot.dataset.i)); return; }
+    const b = e.target.closest('.picker button');
+    if (!b || !active) return;
+    if (b.dataset.act === 'clear') { cards[active[0]][active[1]] = null; paintSlot(...active); pr = ps = null; refresh(); return; }
+    if (b.dataset.act === 'close') { close(); return; }
+    if (b.dataset.r) pr = b.dataset.r;
+    if (b.dataset.s) ps = b.dataset.s;
+    if (pr && ps) commit(); else refresh();
+  });
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+
+  return {
+    get: f => cards[f].filter(Boolean),
+    text: f => cards[f].filter(Boolean).map(c => c[0] + SUITS[c[1]]).join(''),
+    disable: () => { close(); box.querySelectorAll('.slot').forEach(b => b.disabled = true); }
+  };
+}
+
+function openReviewForm() {
+  if (busy || quizActive) return;
+  current = null;
+  const card = document.createElement('div');
+  card.className = 'm bot review';
+  card.innerHTML = md('**🃏 實戰復盤**\n把你打過的一手牌填進來，我會**一條街一條街**拆，不會一次丟一大串。點「?」選牌；不記得的欄位留空。') + `
+    <div class="rv">
+      <div class="rv-row">
+        <label>遊戲<select name="game"><option>現金局</option><option>錦標賽</option></select></label>
+        <label>人數<select name="seats"><option>6 人桌</option><option>9 人桌</option><option>單挑</option></select></label>
+        <label>有效籌碼<input name="stack" placeholder="100bb"></label>
+      </div>
+      <div class="rv-row">
+        <label>你的位置 *<select name="pos"><option value="">選擇</option><option>UTG</option><option>HJ</option><option>CO</option><option>BTN</option><option>SB</option><option>BB</option><option>其他</option></select></label>
+        <div class="cf"><span class="cf-label">你的手牌 *</span>${slotsHTML('hand', 2, '你的手牌')}</div>
+      </div>
+      <label>對手（位置／類型）<input name="opp" placeholder="BB，常跟注的鬆被動玩家"></label>
+      <label>翻牌前 *<textarea name="pre" rows="2" placeholder="我 BTN 開 2.5bb，BB 3-Bet 到 10bb，我跟注"></textarea></label>
+      <div class="street"><div class="cf"><span class="cf-label">翻牌</span>${slotsHTML('flop', 3, '翻牌')}</div><label>翻牌行動<input name="flop" placeholder="BB 下注 4bb，我跟注"></label></div>
+      <div class="street"><div class="cf"><span class="cf-label">轉牌</span>${slotsHTML('turn', 1, '轉牌')}</div><label>轉牌行動<input name="turn" placeholder="BB 過牌，我下注 12bb，BB 跟注"></label></div>
+      <div class="street"><div class="cf"><span class="cf-label">河牌</span>${slotsHTML('river', 1, '河牌')}</div><label>河牌行動<input name="river" placeholder="BB 全下，我棄牌"></label></div>
+      <label>結果<input name="result" placeholder="棄牌／對手亮 QQ，我贏 40bb"></label>
+      <label>你最想問什麼<input name="q" placeholder="河牌該不該跟？"></label>
+      <div class="rv-err" role="alert"></div>
+    </div>`;
+  mount(card, 'bot');
+  const box = card.querySelector('.rv');
+  const picker = makeCardPicker(box);
+  const get = n => box.querySelector(`[name="${n}"]`).value.trim();
+  const lock = () => { box.querySelectorAll('input,select,textarea').forEach(x => x.disabled = true); picker.disable(); };
+  setInputLocked(true, '填寫上方的牌局…');
+  addOptions(card, ['開始復盤', '取消'], (i, btn, opts) => {
+    if (i === 1) { lock(); setInputLocked(false); return; }
+    const fail = msg => {
+      box.querySelector('.rv-err').textContent = msg;
+      opts.querySelectorAll('button').forEach(x => { x.disabled = false; x.classList.remove('picked'); });
+    };
+    const n = f => picker.get(f).length;
+    if (!get('pos') || n('hand') < 2 || !get('pre')) return fail('至少要填：位置、兩張手牌、翻牌前的行動。');
+    if (n('flop') && n('flop') < 3) return fail('翻牌要選滿 3 張（或全部留空）。');
+    if (n('turn') && n('flop') < 3) return fail('有轉牌的話，翻牌 3 張也要選。');
+    if (n('river') && !n('turn')) return fail('有河牌的話，轉牌也要選。');
+    lock();
+    setInputLocked(false);
+    const street = (f, cn) => {
+      const cs = picker.text(f), act = get(f);
+      return (cs || act) ? `${cn}：${cs || '（牌面不記得）'}${act ? '｜' + act : ''}` : '';
+    };
+    const hand = picker.text('hand');
+    const lines = [
+      `遊戲：${get('game')}，${get('seats')}` + (get('stack') ? `，有效籌碼 ${get('stack')}` : ''),
+      `我的位置：${get('pos')}，手牌：${hand}`,
+      get('opp') && `對手：${get('opp')}`,
+      `翻牌前：${get('pre')}`,
+      street('flop', '翻牌'), street('turn', '轉牌'), street('river', '河牌'),
+      get('result') && `結果：${prettyCards(get('result'))}`,
+      get('q') && `我最想問：${get('q')}`
+    ].filter(Boolean);
+    const has = f => n(f) || get(f);
+    const streets = ['翻牌前', has('flop') && '翻牌', has('turn') && '轉牌', has('river') && '河牌'].filter(Boolean);
+    reviewState = { hand: lines.join('\n'), streets, summary: `${get('pos')} ${hand}` };
+    reviewStep(0);
+  }, { row: true });
+}
+
+function reviewStep(i) {
+  const rs = reviewState, lv = LEVELS[profile.level];
+  const isSummary = i >= rs.streets.length;
+  const head = i === 0 ? `【復盤】以下是我打的一手牌：\n${rs.hand}\n\n` : '【復盤】';
+  const body = isSummary
+    ? '總結這手牌：最大的 1–2 個問題、下次遇到同樣情境要記住的一句口訣。如果我有寫「最想問」，在這裡正面回答。最多 ' + lv.maxLines + ' 行。'
+    : `第 ${i + 1}/${rs.streets.length} 條街：只評「${rs.streets[i]}」。說我這條街的決策（好／可以／有問題）、照我的程度該怎麼想、更好的打法。最多 ${lv.maxLines} 行。` +
+      (rs.streets[i + 1] ? `後面的街（${rs.streets.slice(i + 1).join('、')}）這次先不要評。` : '');
+  current = { kind: 'review', i };
+  ask(head + body, {
+    display: i === 0 ? `🃏 復盤 ${rs.summary}\n${rs.hand}` : isSummary ? '📋 總結這手牌' : `▶ 看${rs.streets[i]}`,
+    after: bub => reviewFollowUp(bub, i)
+  });
+}
+
+function reviewFollowUp(bub, i) {
+  const rs = reviewState;
+  const opts = [], acts = [];
+  if (i + 1 < rs.streets.length) { opts.push(`▶ 看${rs.streets[i + 1]}`); acts.push(() => reviewStep(i + 1)); }
+  else if (i + 1 === rs.streets.length) { opts.push('📋 總結這手牌'); acts.push(() => reviewStep(i + 1)); }
+  else {
+    opts.push('🃏 再復盤一手'); acts.push(openReviewForm);
+    opts.push('📚 回到課程'); acts.push(backToCourse);
+    current = null;
+  }
+  if (i <= rs.streets.length - 1) { opts.push('🙋 這條街我有問題'); acts.push(() => { t.focus(); t.placeholder = '問這條街的問題，問完可以繼續下一條街…'; }); }
+  addOptions(bub, opts, k => acts[k](), { row: true });
+}
+
+/* ---------------- 程度測驗流程 ---------------- */
+function startAssessment(intro) {
+  quizActive = true;
+  chipBox.style.display = 'none';
+  setInputLocked(true, '請點選上方選項作答…');
+
+  const state = { i: 0, self: 0, correct: 0, misses: 0 };
+  const bubble = add('bot', intro ||
+    '坐。\n我是**小撲**。上桌前先摸摸你的底，**5 題左右、30 秒**，我好決定從哪教起。\n\n不會就選「不確定」，沒人在看。');
+  const skip = document.createElement('div');
+  skip.style.marginTop = '6px';
+  addOptions(skip, ['直接開始', '跳過測驗，我自己選程度'], i => {
+    if (i === 0) askQuestion(state);
+    else chooseLevelManually();
+  }, { row: true });
+  bubble.appendChild(skip);
+  scrollDown();
+}
+
+function askQuestion(state) {
+  const q = ASSESSMENT[state.i];
+  const total = ASSESSMENT.length;
+  const bubble = document.createElement('div');
+  bubble.className = 'm bot';
+  const dots = ASSESSMENT.map((_, i) => `<i class="${i < state.i ? 'on' : i === state.i ? 'cur' : ''}"></i>`).join('');
+  bubble.innerHTML =
+    `<div class="qno"><span>程度測驗</span><span>${state.i + 1} / ${total}</span></div>` +
+    `<div class="dots">${dots}</div>` +
+    `<div class="q-title">${inl(esc(q.q))}</div>`;
+  mount(bubble, 'bot');
+
+  addOptions(bubble, q.opts, (pick, btn, box) => {
+    add('me', q.opts[pick]);
+    if (q.type === 'self') {
+      state.self = pick;
+    } else {
+      const right = pick === q.answer;
+      if (right) state.correct++; else state.misses++;
+      markAnswer(box, pick, q.answer);
+      add('bot', (right ? '**對。** ' : (pick === q.opts.length - 1 ? '沒關係。' : '**不對。** ')) + q.explain);
+    }
+    state.i++;
+    const earlyStop = state.misses >= MAX_MISSES;
+    if (state.i >= total || earlyStop) {
+      setTimeout(() => finishAssessment(state), 350);
+    } else {
+      setTimeout(() => askQuestion(state), 350);
+    }
+  });
+}
+
+function finishAssessment(state) {
+  const level = scoreToLevel(state.self, state.correct);
+  applyLevel(level, { self: state.self, correct: state.correct, source: 'quiz' });
+}
+
+function chooseLevelManually(prefix) {
+  quizActive = true;
+  chipBox.style.display = 'none';
+  setInputLocked(true, '請點選上方選項…');
+  const bubble = add('bot', (prefix ? prefix + '\n\n' : '') + '選一個最接近你的：');
+  const opts = Object.entries(LEVELS).map(([, lv]) => `${lv.name}｜${lv.tag}`);
+  addOptions(bubble, opts, i => {
+    add('me', opts[i]);
+    const level = Number(Object.keys(LEVELS)[i]);
+    applyLevel(level, { self: profile?.self ?? null, correct: profile?.correct ?? null, source: 'manual' });
+  });
+}
+
+function applyLevel(level, extra) {
+  const changed = !profile || profile.level !== level;
+  profile = { level, ...extra, at: new Date().toISOString() };
+  saveProfile(profile);
+  quizActive = false;
+  setInputLocked(false);
+  updateHeader();
+
+  const lv = LEVELS[level];
+  const card = document.createElement('div');
+  card.className = 'm bot';
+  const scoreLine = extra.source === 'quiz' ? `<div class="lv-score">知識題答對 ${extra.correct} 題</div>` : '';
+  const meter = Object.entries(LEVELS).map(([k, v]) => `<div class="${Number(k) <= level ? 'on' : ''}">${esc(v.name)}</div>`).join('');
+  card.innerHTML =
+    md(extra.source === 'quiz' ? '好，我心裡有數了。' : extra.source === 'graduate' ? '**升級。** 往上一層，桌子變硬了。' : '收到。') +
+    `<div class="lv-card"><div class="lv-top"><span class="lv-name">${esc(lv.name)}</span><span class="lv-step">第 ${level} 級 / 共 4 級</span></div>` +
+    `<div class="lv-meter">${meter}</div>` +
+    `<div class="lv-desc">${esc(lv.desc)}</div>${scoreLine}</div>` +
+    md(lv.welcome);
+  mount(card, 'bot');
+
+  current = null;
+  const nextIdx = nextLessonIdx();
+  const actions = [], acts = [];
+  if (nextIdx >= 0) { actions.push(`▶ 開始：${lv.lessons[nextIdx].t}`); acts.push(() => startLesson(nextIdx)); }
+  else { actions.push('🎓 接下來學什麼'); acts.push(showGraduation); }
+  actions.push('🃏 實戰復盤'); acts.push(openReviewForm);
+  actions.push('🎯 翻前練習'); acts.push(startDrill);
+  if (extra.source !== 'graduate') { actions.push('我覺得不準，重新選'); acts.push(() => chooseLevelManually()); }
+  addOptions(card, actions, i => acts[i](), { row: true });
+
+  if (changed) { hist = []; saveChat(); } // 程度改變後重新開始對話脈絡，避免沿用舊程度的回答風格
+  renderChips();
+  scrollDown();
+}
+
+function openLevelMenu() {
+  if (busy || quizActive) return;
+  const lv = profile ? LEVELS[profile.level] : null;
+  const bubble = add('bot', lv
+    ? `目前程度：**${lv.name}**（${profile.level}/4）— ${lv.desc}\n要調整嗎？`
+    : '還沒評估過程度。');
+  addOptions(bubble, ['重新做程度測驗', '手動選擇程度', '不用，繼續'], i => {
+    if (i === 0) startAssessment('好，重新摸一次底。');
+    else if (i === 1) chooseLevelManually();
+  }, { row: true });
+}
+
+/* ---------------- 開場 ---------------- */
+// 程度、課程進度、對話紀錄都存在「這台電腦的這個瀏覽器」(localStorage)，
+// 換電腦／換瀏覽器／無痕模式會當成新學員，重新做程度測驗。
+function initSession({ fresh = false } = {}) {
+  log.setAttribute('aria-live', 'off');
+  setTimeout(() => log.setAttribute('aria-live', 'polite'), 300);
+  log.innerHTML = '';
+  if (fresh) clearChat();
+  hist = fresh ? [] : loadChat();
+  if (!configuredProviders().length) {
+    add('bot', '**還沒接上 AI 引擎。**\n用文字編輯器打開 `index.html`，在最上面的 `API_CONFIG.keys` 填入至少一組 API Key，存檔後重新整理。\n\n程度測驗不需要 Key，可以先做。');
+  }
+  if (!profile) {
+    hist = []; clearChat();
+    startAssessment();
+  } else {
+    const lv = LEVELS[profile.level];
+    current = null;
+    if (hist.length) {
+      addDivider('上次的對話');
+      hist.forEach(m => add(m.role === 'user' ? 'me' : 'bot', m.display || m.content));
+      addDivider('這次');
+    }
+    const nextIdx = nextLessonIdx();
+    const core = lv.lessons.filter(l => !l.practice).length;
+    const doneCore = core - lv.lessons.filter((L, i) => !L.practice && !getDoneLessons(profile.level).includes(i)).length;
+    const bubble = add('bot',
+      `又見面了。你是 **${lv.name}**，課程完成 ${doneCore} / ${core}。` +
+      (hist.length ? '\n上面是上次聊到的地方，可以接著問；想清空就按右上角「新牌局」。' : ''));
+    const opts = [], acts = [];
+    if (nextIdx >= 0) {
+      const L = lv.lessons[nextIdx], step = getStep(profile.level, nextIdx);
+      opts.push(step > 0 ? `▶ 繼續：${L.t}（第 ${step + 1} 段）` : `▶ 開始：${L.t}`);
+      acts.push(() => startLesson(nextIdx));
+    } else { opts.push('🎓 接下來學什麼'); acts.push(showGraduation); }
+    opts.push('🃏 實戰復盤'); acts.push(openReviewForm);
+    opts.push('🎯 翻前練習'); acts.push(startDrill);
+    opts.push('重新測驗程度'); acts.push(() => startAssessment('好，重新摸一次底。'));
+    addOptions(bubble, opts, i => acts[i](), { row: true });
+    setInputLocked(false);
+    renderChips();
+  }
+  updateHeader();
+}
+
+/* ---------------- 呼叫模型 ---------------- */
+function buildSystemPrompt() {
+  const lv = profile ? LEVELS[profile.level] : LEVELS[3];
+  let p = KB + '\n' + lv.prompt;
+  if (profile && profile.self != null) {
+    const selfText = ASSESSMENT[0].opts[profile.self];
+    p += `\n【學員背景】自評經驗：${selfText}` + (profile.correct != null ? `；程度測驗知識題答對 ${profile.correct} 題。` : '。');
+  }
+  return p;
+}
+
+// 統一的 API 請求：直連（金鑰在前端）或經過 GAS 中繼（金鑰在後端）
+// 回傳 { status, data }；status 不是 2xx 時由呼叫端丟錯
+async function apiRequest(pid, url, { method = 'POST', body, key, sec } = {}) {
+  const signal = requestSignal(sec);
+  if (usingGas()) {
+    const u = new URL(url);
+    const res = await fetch(gasUrl(), {
+      method: 'POST', mode: 'cors', credentials: 'omit', redirect: 'follow', signal,
+      // text/plain 才不會觸發 CORS 預檢（GAS 不支援預檢）
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pid, method, path: u.pathname, body })
+    });
+    let wrap;
+    try { wrap = await res.json(); }
+    catch { throw { status: res.status || 502, message: 'GAS 中繼沒有回傳正確格式（請確認部署成「網頁應用程式」、存取權為「所有人」）' }; }
+    return { status: wrap.status || 500, data: wrap.data || {} };
+  }
+  const headers = { 'Content-Type': 'application/json' };
+  let target = url;
+  if (PROVIDERS[pid].type === 'gemini') target += (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key);
+  else headers['Authorization'] = `Bearer ${key}`;
+  const res = await fetch(target, {
+    method, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal, headers,
+    body: method === 'POST' ? JSON.stringify(body) : undefined
+  });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  return { status: res.status, data };
+}
+function apiFail(r) { return { status: r.status, message: r.data?.error?.message || `HTTP ${r.status}` }; }
+const isOk = s => s >= 200 && s < 300;
+
+async function fetchModelsForProvider(pid, apiKey) {
+  const cfg = PROVIDERS[pid];
+  const key = cleanKey(apiKey);
+  if (cfg.type === 'gemini') {
+    const r = await apiRequest(pid, `${GEMINI_BASE}/v1beta/models`, { method: 'GET', key, sec: 15 });
+    if (!isOk(r.status)) throw apiFail(r);
+    const list = (r.data.models || [])
       .filter(m =>
         Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes('generateContent') &&
         (m.name.includes('gemini') || m.name.includes('gemma-3')) &&
-        !/embedding|imagen|veo|tts|audio|aqa|bisect|robotics|computer-use|deep-research|nano-banana|exp/i.test(m.name)
-      )
+        !/embedding|imagen|veo|tts|audio|aqa|bisect|robotics|computer-use|deep-research|nano-banana|image|live|exp/i.test(m.name))
       .map(m => m.name.replace(/^models\//, ''));
-
-    // 排序：Flash-Lite -> Flash -> Pro -> Gemma-3-27b -> 其他 Gemma-3
-    list.sort((a, b) => {
-      const score = s => {
-        if (s.includes('flash-lite')) return 0;
-        if (s.includes('flash')) return 1;
-        if (s.includes('pro')) return 2;
-        if (s.includes('gemma-3-27b')) return 3;
-        if (s.includes('gemma-3')) return 4;
-        return 5;
-      };
-      return score(a) - score(b);
-    });
-    liveModelCache[providerId] = list;
-    return list;
-  } else {
-    const res = await fetch(cfg.modelsUrl, {
-      mode: 'cors',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: { 'Authorization': `Bearer ${key}` }
-    });
-    const data = await res.json();
-    if (!res.ok) throw { status: res.status, message: data?.error?.message || `HTTP ${res.status}` };
-    let list = (data.data || []).map(m => m.id).filter(Boolean);
-    if (providerId === 'groq') {
-      list = list.filter(id => !/whisper|guard|tts|audio|vision|safeguard/i.test(id));
-    } else if (providerId === 'openrouter') {
-      const freeFirst = list.filter(id => id.endsWith(':free'));
-      const others = list.filter(id => !id.endsWith(':free'));
-      list = [...freeFirst, ...others].slice(0, 40);
-    }
-    liveModelCache[providerId] = list;
-    return list;
+    const score = s => s.includes('flash-lite') ? 1 : s.includes('flash') ? 0 : s.includes('pro') ? 2 : s.includes('gemma-3-27b') ? 3 : 4;
+    list.sort((a, b) => score(a) - score(b));
+    return (liveModelCache[pid] = list);
   }
+  const r = await apiRequest(pid, cfg.modelsUrl, { method: 'GET', key, sec: 15 });
+  if (!isOk(r.status)) throw apiFail(r);
+  let list = (r.data.data || []).map(m => m.id).filter(Boolean);
+  if (pid === 'groq') list = list.filter(id => !/whisper|guard|tts|audio|vision|safeguard/i.test(id));
+  else if (pid === 'openrouter') {
+    list = [...list.filter(id => id.endsWith(':free')), ...list.filter(id => !id.endsWith(':free'))].slice(0, 40);
+  } else if (pid === 'openai') {
+    list = list.filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/audio|realtime|tts|transcribe|image|search|embedding/i.test(id));
+  }
+  return (liveModelCache[pid] = list);
 }
 
-async function callSingleModel(providerId, apiKey, model, recent) {
-  const cfg = PROVIDERS[providerId];
+async function callSingleModel(pid, apiKey, model, recent, system) {
+  const cfg = PROVIDERS[pid];
   const key = cleanKey(apiKey);
+  const sec = API_CONFIG.requestTimeoutSec;
 
   if (cfg.type === 'gemini') {
     const isGemma = model.toLowerCase().includes('gemma');
     const contents = recent.map((m, idx) => {
       let text = m.content;
-      // Gemma 系列不支援 systemInstruction，自動將人設與知識庫併入首則提問
-      if (isGemma && idx === 0 && m.role === 'user') {
-        text = KB + '\n\n【學員提問】\n' + text;
-      }
-      return {
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text }]
-      };
+      // Gemma 不支援 systemInstruction：把人設併入第一則提問
+      if (isGemma && idx === 0 && m.role === 'user') text = system + '\n\n【學員提問】\n' + text;
+      return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text }] };
     });
-
-    const payload = {
-      contents,
-      generationConfig: { temperature: 0.7 }
-    };
-    if (!isGemma) {
-      payload.systemInstruction = { parts: [{ text: KB }] };
-    }
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      mode: 'cors',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw { status: res.status, message: data?.error?.message || `HTTP ${res.status}` };
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw { status: 500, message: '模型未回傳文字' };
-    return text;
-  } else {
-    const messages = [{ role: 'system', content: KB }, ...recent];
-    const res = await fetch(cfg.chatUrl, {
-      method: 'POST',
-      mode: 'cors',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${key}`
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.7
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) throw { status: res.status, message: data?.error?.message || `HTTP ${res.status}` };
-    const text = data?.choices?.[0]?.message?.content;
+    const payload = { contents, generationConfig: { temperature: API_CONFIG.temperature } };
+    if (!isGemma) payload.systemInstruction = { parts: [{ text: system }] };
+    const r = await apiRequest(pid, `${GEMINI_BASE}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { body: payload, key, sec });
+    if (!isOk(r.status)) throw apiFail(r);
+    const text = (r.data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
     if (!text) throw { status: 500, message: '模型未回傳文字' };
     return text;
   }
+
+  const r = await apiRequest(pid, cfg.chatUrl, {
+    key, sec,
+    body: { model, messages: [{ role: 'system', content: system }, ...recent], temperature: API_CONFIG.temperature }
+  });
+  if (!isOk(r.status)) throw apiFail(r);
+  const text = r.data?.choices?.[0]?.message?.content;
+  if (!text) throw { status: 500, message: '模型未回傳文字' };
+  return text.replace(/<think>[\s\S]*?<\/think>\s*/g, ''); // 去掉推理模型的思考段落
 }
 
-async function ask(text) {
-  if (busy || !text.trim()) return;
+async function candidateModels(pid) {
+  const key = API_CONFIG.keys[pid];
+  const preferred = (API_CONFIG.models[pid] || '').trim().replace(/^models\//, '');
+  const fallback = PROVIDERS[pid].defaultModel;
+  if (!API_CONFIG.autoDetectModels) {
+    return [...new Set([preferred || fallback, ...PROVIDERS[pid].presets])];
+  }
+  let real = liveModelCache[pid];
+  if (!real) {
+    try { real = await fetchModelsForProvider(pid, key); }
+    catch (e) {
+      if (isAbort(e)) throw e;
+      if (e.status === 400 || e.status === 401 || e.status === 403) throw e;
+      real = PROVIDERS[pid].presets;
+    }
+  }
+  const first = preferred && real.includes(preferred) ? preferred
+    : real.includes(fallback) ? fallback : null;
+  return first ? [first, ...real.filter(m => m !== first)] : real;
+}
 
-  const keys = getKeys();
-  if (Object.keys(keys).length === 0) {
-    openModal();
+/* ---------------- 可中斷的模型呼叫 ---------------- */
+let abortCtl = null;
+function currentSignal() { return abortCtl ? abortCtl.signal : undefined; }
+// 使用者的停止鍵＋單次請求逾時，兩者任一觸發就中斷
+function requestSignal(sec) {
+  const user = currentSignal();
+  if (!sec || typeof AbortSignal.timeout !== 'function') return user;
+  const timer = AbortSignal.timeout(sec * 1000);
+  if (!user) return timer;
+  if (typeof AbortSignal.any === 'function') return AbortSignal.any([user, timer]);
+  return user;
+}
+// 只有「使用者按停止」才算中斷；逾時（TimeoutError）會改試下一個模型
+function isAbort(e) { return !!e && e.name === 'AbortError' && !!abortCtl && abortCtl.signal.aborted; }
+
+// 依序嘗試已設定的供應商與模型，成功就回傳文字；onBusy(model) 在某個模型塞車時呼叫
+async function complete(messages, system, onBusy) {
+  const provs = configuredProviders();
+  const order = runtime.provider && provs.includes(runtime.provider)
+    ? [runtime.provider, ...provs.filter(p => p !== runtime.provider)] : provs;
+  let lastErr = null;
+  for (const pid of order) {
+    let models;
+    try { models = await candidateModels(pid); }
+    catch (e) { if (isAbort(e)) throw e; lastErr = e; continue; }
+    if (runtime.provider === pid && runtime.model && models.includes(runtime.model)) {
+      models = [runtime.model, ...models.filter(m => m !== runtime.model)];
+    }
+    for (const m of models.slice(0, API_CONFIG.maxModelsPerProvider || 3)) {
+      try {
+        const reply = await callSingleModel(pid, API_CONFIG.keys[pid], m, messages, system);
+        runtime.provider = pid; runtime.model = m;
+        return reply;
+      } catch (e) {
+        if (isAbort(e)) throw e;
+        lastErr = e;
+        if (e.status === 401 || e.status === 403) break;
+        if ((e.status === 503 || e.status === 429) && onBusy) onBusy(m);
+        if (e.name === 'TimeoutError' && onBusy) onBusy(m + ' 回太慢');
+      }
+    }
+  }
+  throw lastErr || new Error('所有已設定模型目前都無法回應');
+}
+
+// 思考中：送出鍵變成停止鍵
+const SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const STOP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
+function setThinking(on) {
+  busy = on;
+  send.classList.toggle('stop', on);
+  send.innerHTML = on ? STOP_ICON : SEND_ICON;
+  send.setAttribute('aria-label', on ? '停止回答' : '送出');
+  send.title = on ? '停止回答' : '送出';
+  send.disabled = on ? false : t.disabled;
+}
+function stopThinking() { if (abortCtl) abortCtl.abort(); }
+
+function errorText(e) {
+  const msg = String(e?.message || e || '網路異常');
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+    return usingGas()
+      ? '**連不上 GAS 中繼。** 檢查 `API_CONFIG.gas.url` 是否為部署後的 `/exec` 網址，以及存取權是否設成「所有人」。'
+      : '**連線被攔截（Failed to fetch）。** 檢查網路，或關閉廣告攔截／防追蹤擴充套件後再試。';
+  }
+  if (usingGas() && (e.status === 401 || e.status === 403 || e.status === 400 || e.status === 404)) {
+    return '**中繼拒絕了這次請求。**（' + msg + '）請檢查 GAS「指令碼屬性」裡的金鑰。';
+  }
+  if (e.status === 401 || e.status === 403 || e.status === 400) {
+    return '**籌碼驗證沒過。** API Key 無效或權限不足（' + msg + '）。請檢查 `index.html` 裡 `API_CONFIG` 的金鑰。';
+  }
+  return '所有模型目前都塞車（' + msg + '）。\n- 建議在 `API_CONFIG.keys` 多填一組 **Groq** 免費 Key 當備援。';
+}
+
+// text：送給模型的完整內容；display：畫面上顯示的短版；
+// after(bubble, reply)：成功後要接的按鈕；typed：是不是使用者自己打的字（停止時要放回輸入框）
+async function ask(text, { display, after, typed = false } = {}) {
+  if (busy || quizActive || !text.trim()) return;
+
+  if (!configuredProviders().length) {
+    add('me', display || text);
+    add('bot', '**還沒接上 AI 引擎。** 打開 `index.html`，在最上面的 `API_CONFIG.keys` 填入 API Key 後重新整理。');
     return;
   }
 
-  busy = true;
-  send.disabled = true;
-  chipBox.style.display = 'none';
-
-  add('me', text);
-  hist.push({ role: 'user', content: text });
-  const bub = add('bot', '…（壓低帽簷，盯著籌碼）');
+  abortCtl = new AbortController();
+  setThinking(true);
+  const meBub = add('me', display || text);
+  hist.push(display ? { role: 'user', content: text, display } : { role: 'user', content: text });
+  const bub = addTyping();
+  const system = buildSystemPrompt();
+  let ok = false;
 
   try {
-    let recent = hist.slice(-12);
+    let recent = hist.slice(-API_CONFIG.historyTurns).map(({ role, content }) => ({ role, content }));
     if (recent[0].role !== 'user') recent = recent.slice(1);
-
-    const primary = getActiveProvider();
-    const savedModels = getModels();
-    const providerOrder = [primary, ...Object.keys(keys)].filter((v, i, a) => keys[v] && a.indexOf(v) === i);
-
-    let reply = null;
-    let lastErr = null;
-
-    for (const pid of providerOrder) {
-      const cfg = PROVIDERS[pid];
-      const key = keys[pid];
-      const chosenModel = (savedModels[pid] || '').replace(/^models\//, '');
-
-      // 先動態向伺服器確認真實可用模型清單，避免試到不存在的模型名稱
-      let realModels = liveModelCache[pid];
-      if (!realModels) {
-        try {
-          realModels = await fetchModelsForProvider(pid, key);
-        } catch (e) {
-          lastErr = e;
-          if (e.status === 400 || e.status === 401 || e.status === 403) continue;
-          realModels = cfg.presets;
-        }
-      }
-
-      // 若使用者有指定且存在於真實清單中，放第一位；否則依優先序跑真實清單
-      const candidateModels = chosenModel && realModels.includes(chosenModel)
-        ? [chosenModel, ...realModels.filter(m => m !== chosenModel)]
-        : realModels;
-
-      for (const m of candidateModels) {
-        try {
-          reply = await callSingleModel(pid, key, m, recent);
-          if (pid !== primary || m !== chosenModel) {
-            localStorage.setItem(STORE_PROVIDER, pid);
-            setModel(pid, m);
-            updateHeaderStatus();
-          }
-          break;
-        } catch (e) {
-          lastErr = e;
-          if (e.status === 401 || e.status === 403) break;
-          if (e.status === 503 || e.status === 429) {
-            bub.innerHTML = md(`…（\`${m}\` 尖峰塞車，自動切換下一個可用模型…）`);
-          }
-        }
-      }
-      if (reply) break;
-    }
-
-    if (!reply) throw lastErr || new Error('所有已設定模型目前皆在尖峰負載中');
+    const reply = await complete(recent, system, m => { bub.innerHTML = typingHTML(`${m} 塞車，換下一個模型…`); });
 
     bub.innerHTML = md(reply);
+    bub.removeAttribute('aria-busy');
     hist.push({ role: 'assistant', content: reply });
+    saveChat();
+    if (after) after(bub, reply); else resumeButton(bub);
+    ok = true;
   } catch (e) {
     hist.pop();
-    const msg = String(e?.message || e || '網路異常');
-    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
-      bub.innerHTML = md(
-        '**連線被瀏覽器攔截（Failed to fetch）。** 請檢查：\n' +
-        '- 關閉 `github.io` 頁面上的廣告攔截器／防追蹤擴充套件\n' +
-        '- 或點右上角「⚙️」新增一組免費的 **Groq** Key 當作備援'
-      );
-    } else if (e.status === 401 || e.status === 403 || e.status === 400) {
-      bub.innerHTML = md('**籌碼驗證沒過。** API Key 無效或權限不足（' + esc(msg) + '），點右上角「⚙️」檢查設定。');
-    } else {
-      bub.innerHTML = md(
-        '目前所有模型都遇到晚間尖峰塞車（' + esc(msg) + '）。\n' +
-        '- **最一勞永逸解法**：點右上角「⚙️」切到 **Groq** 申請免費 Key（`console.groq.com/keys`），幾乎零塞車且回覆極快。'
-      );
+    if (isAbort(e)) {
+      // 停止：拿掉這一問一答，把原本打的字放回輸入框
+      meBub.parentElement.remove();
+      bub.parentElement.remove();
+      announce('已停止回答');
+      if (typed) { t.value = text; autoGrow(); }
+      else {
+        const b = add('bot', '好，先停。');
+        addOptions(b, ['↻ 重新送出'], () => ask(text, { display, after }), { row: true });
+      }
+      return;
     }
+    bub.removeAttribute('aria-busy');
+    bub.innerHTML = md(errorText(e));
+    // 出錯時給一顆重試鈕，按了會把這一問一答清掉再送一次
+    const errRow = bub.parentElement;
+    addOptions(bub, ['↻ 重試'], () => {
+      meBub.parentElement.remove();
+      errRow.remove();
+      ask(text, { display, after, typed });
+    }, { row: true });
   } finally {
-    busy = false;
-    send.disabled = false;
-    log.scrollTop = log.scrollHeight;
-    t.focus();
+    abortCtl = null;
+    setThinking(false);
+    if (ok) revealReply(bub); else scrollDown();
+    autoFocus();
   }
 }
 
-providerSelect.addEventListener('change', () => {
-  syncModalFields(providerSelect.value);
-});
-
-detectBtn.addEventListener('click', async () => {
-  const pid = providerSelect.value;
-  const rawKey = apiKeyInput.value;
-  detectBtn.disabled = true;
-  detectMsg.textContent = '向伺服器查詢可用模型中…';
-  try {
-    const list = await fetchModelsForProvider(pid, rawKey);
-    if (!list.length) {
-      detectMsg.textContent = '查無可用模型';
-      return;
-    }
-    apiModelInput.value = list[0];
-    renderModelChips(list);
-    detectMsg.textContent = `✓ 已抓到 ${list.length} 個可用模型（點擊下方標籤切換）`;
-  } catch (e) {
-    detectMsg.textContent = '偵測失敗：' + (e.message || '請確認網路或 Key');
-  } finally {
-    detectBtn.disabled = false;
-  }
-});
-
+/* ---------------- 事件 ---------------- */
 f.addEventListener('submit', e => {
   e.preventDefault();
   const v = t.value;
-  if (!v.trim()) return;
-  if (Object.keys(getKeys()).length === 0) {
-    openModal();
-    return;
-  }
+  if (busy || !v.trim() || quizActive) return; // 思考中按 Enter 不會送出也不會清掉文字
   t.value = '';
-  ask(v);
+  ask(v, { typed: true });
 });
-
+// 思考中，送出鍵就是停止鍵
+send.addEventListener('click', e => {
+  if (busy) { e.preventDefault(); stopThinking(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && busy) stopThinking();
+});
+// 輸入框隨內容自動長高
+function autoGrow() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
+t.addEventListener('input', autoGrow);
+f.addEventListener('submit', () => setTimeout(autoGrow, 0));
 t.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
     f.requestSubmit();
   }
 });
-
-cfgBtn.addEventListener('click', openModal);
-document.getElementById('cancel-cfg').addEventListener('click', closeModal);
-document.getElementById('save-cfg').addEventListener('click', () => {
-  const pid = providerSelect.value;
-  setKey(pid, apiKeyInput.value);
-  setModel(pid, apiModelInput.value);
-  localStorage.setItem(STORE_PROVIDER, pid);
-  updateHeaderStatus();
-  closeModal();
+levelBtn.addEventListener('click', openLevelMenu);
+// 四色牌模式（記在這個瀏覽器）
+const deckBtn = document.getElementById('deck-btn');
+function applyDeck(on) {
+  document.body.classList.toggle('four-color', on);
+  deckBtn.setAttribute('aria-pressed', String(on));
+  deckBtn.classList.toggle('on', on);
+}
+applyDeck(localStorage.getItem('xiaopu_four_color') === '1');
+deckBtn.addEventListener('click', () => {
+  const on = !document.body.classList.contains('four-color');
+  localStorage.setItem('xiaopu_four_color', on ? '1' : '0');
+  applyDeck(on);
+  announce(on ? '已開啟四色牌：方塊藍色、梅花綠色' : '已關閉四色牌');
 });
-modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-clearBtn.addEventListener('click', initWelcome);
+clearBtn.addEventListener('click', () => { if (!busy) { quizActive = false; drill = null; current = null; reviewState = null; initSession({ fresh: true }); } });
 
-STARTER_CHIPS.forEach(c => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = c;
-  b.onclick = () => ask(c);
-  chipBox.appendChild(b);
-});
-
-updateHeaderStatus();
-initWelcome();
+initSession();
 </script>
 </body>
 </html>
