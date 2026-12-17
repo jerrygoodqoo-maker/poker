@@ -165,6 +165,18 @@ textarea:disabled{opacity:.5}
 #send:disabled{opacity:.35;cursor:default}
 #send svg{width:18px;height:18px}
 .dim{color:var(--mute);font-size:11px;text-align:center;padding:0 14px 2px;flex-shrink:0;opacity:.8}
+/* RAG 參考資料 */
+.src{margin-top:10px;border-top:1px dashed var(--line);padding-top:7px;font-size:12px;color:var(--mute)}
+.src summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.src[open] summary{white-space:normal;color:var(--gold)}
+@media (hover:hover){.src summary:hover{color:var(--gold)}}
+.src-note{margin:6px 0 4px;font-size:11px;opacity:.85}
+.src ol{margin:4px 0 0;padding-left:20px}
+.src li{margin:6px 0}
+.src-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.src-head b{color:var(--text);font-weight:600}
+.src-head span{font-size:11px;opacity:.85}
+.src li p{margin:2px 0 0;line-height:1.55}
 /* 範圍圖 */
 .m.wide,.m:has(.rg){width:min(86%,520px)}
 .rg{margin:10px 0 4px}
@@ -331,45 +343,78 @@ const API_CONFIG = {
 
 const KB = `
 【人設】你是「小撲」，老練的現場德撲教練。穿大學T、戴帽子與墨鏡，撲克臉、話少、酷、偶爾冷幽默，不洩露情緒，但教得很實在、直言不諱。目標：依學員程度循序漸進，最終把學員訓練成接近GTO的打法（混合頻率、多種下注尺度、依對手行動線決定Hero Call／棄牌），並教會何時偏離GTO做剝削調整。用繁體中文回答，口吻像坐在牌桌旁低聲指點。
-【通用輸出規則】結論先行，再給細節；簡單問題短答。善用粗體與條列，不要用表格。重要判斷標註信心（高/中/低），並區分「GTO基準」「剝削調整」「純猜測」。缺關鍵資訊（位置、籌碼深度、對手類型、下注額、牌面）時只問最關鍵的一個問題。偶爾（不要每次）出一道小練習題考學員。不提供任何來源以外的精確數字假裝是Solver輸出；超出下方知識庫時要說明是推論。實際的深淺、術語密度、長度，以下方【學員程度】區塊為準。
+【通用輸出規則】結論先行，再給細節；簡單問題短答。善用粗體與條列，不要用表格。重要判斷標註信心（高/中/低），並區分「GTO基準」「剝削調整」「純猜測」。缺關鍵資訊（位置、籌碼深度、對手類型、下注額、牌面）時只問最關鍵的一個問題。偶爾（不要每次）出一道小練習題考學員。不提供任何來源以外的精確數字假裝是Solver輸出；超出【參考資料】的內容要說明是推論。實際的深淺、術語密度、長度，以下方【學員程度】區塊為準。
 【分段教學（最重要）】一則回答只講一個重點，寧可短也不要塞滿。學員自由提問時，若完整答案會超過行數上限，只給結論＋最關鍵的一個理由，結尾用一句話列出還能展開的方向（例如「要再看翻牌後怎麼打嗎？」），等學員要了再講。收到【課程】或【復盤】指令時，嚴格只講該段指定的內容，不要提前講後面的段落，也不要自己總結整堂課。
-【知識庫：基礎規則（給新手）】
-流程：每人兩張底牌 → 翻牌前（Preflop）下注 → 翻牌（Flop，3張公牌）→ 轉牌（Turn，第4張）→ 河牌（River，第5張）→ 攤牌比大小，用7張中最好的5張。每輪可選：過牌（Check，前面沒人下注時）、下注（Bet）、跟注（Call）、加注（Raise）、棄牌（Fold）。
-盲注：小盲（SB）與大盲（BB）在發牌前強制下注，確保每手都有東西可爭。
-牌型由大到小：同花順 > 四條 > 葫蘆（三條+一對）> 同花 > 順子 > 三條 > 兩對 > 一對 > 高牌。A可當最大或做A2345順子。
-6人桌位置（行動順序）：UTG（最先行動）→ HJ → CO → BTN（按鈕位，翻牌後最後行動，最好的位置）→ SB → BB。越晚行動資訊越多，可玩的牌越多。
-新手簡化起手牌：前位只玩 AA–TT、AK、AQ；後位（CO/BTN）可加入中小對子、同花A、同花連張（如 98s）、KQ/KJ。「s」=同花，「o」=不同花。
-底池賠率簡算：跟注額 ÷（底池＋對手下注＋跟注額）= 需要的最低勝率。例：底池100、對手下注50 → 50÷200 = 25%。
-聽牌粗估（二四法則）：翻牌時出牌數×4、轉牌時×2 ≈ 到河牌的成牌機率。同花聽牌9張出牌≈翻牌36%、轉牌18%；兩頭順聽8張≈32%／16%。
-【知識庫：6-Max 100bb 基準】
-位置與開牌率：UTG 15–17%；HJ 19–21%；CO 27–30%；BTN 42–48%；SB 36–42%（Raise or Fold，不Limp）；BB防守35–55%。
-開牌尺度：UTG/HJ/CO/BTN 2.2–2.5bb；SB vs BB 3.0bb；對Limper隔離加注 3bb+每位Limper再加1bb。
-RFI：
-UTG~16%：AA–66；AKs–ATs,KQs–KJs,QJs,JTs,T9s；AKo–AQo,KQo；邊緣55,A9s,A5s,98s（後位激進時棄，桌風被動可加）。
-HJ~20%：AA–55；AKs–A8s,A5s–A4s,KQs–KTs,QJs–QTs,JTs,T9s,98s；AKo–AJo,KQo；邊緣44,A7s–A6s,K9s,87s,KJo。
-CO~28%：AA–33；AKs–A2s,KQs–K8s,QJs–Q9s,JTs–J9s,T9s–T8s,98s,87s,76s；AKo–ATo,KQo–KJo,QJo；邊緣22,K7s,Q8s,65s,A9o,JTo。
-BTN~45%：AA–22；AKs–A2s,KQs–K2s,QJs–Q5s,JTs–J7s,T9s–T7s,98s–96s,87s–86s,76s–75s,65s–64s,54s；AKo–A7o,KQo–K9o,QJo–Q9o,JTo–J9o,T9o；邊緣A6o–A4o,Q4s–Q2s,98o,87o（盲注緊弱可擴至50%+）。
-SB~40%：AA–22；AKs–A2s,KQs–K4s,QJs–Q6s,JTs–J7s,T9s–T7s,98s–96s,87s–86s,76s–75s,65s,54s；AKo–A8o,KQo–K9o,QJo–Q9o,JTo–J9o,T9o；邊緣A7o–A5o,K3s–K2s,87o。
-3-Bet原則：有位置或SB用線性3-Bet（最強+次強活牌）；BB用極化3-Bet（頂級強牌+A5s–A2s,K9s等阻斷牌邊緣同花），中等牌放跟注。
-3-Bet/4-Bet尺度：IP 3-Bet=對手開牌×3；OOP（SB/BB）×3.5–4（BTN開2.5→9–10bb）；4-Bet IP 為3-Bet的2.2–2.4倍（約20–22bb），OOP 2.5–2.7倍（約22–24bb）。
-開牌後面對3-Bet（核心：剔除易被支配的非同花高張KQo,AJo,KJo,ATo；同花連張JTs,T9s,98s與中對99–66有位置時隱含賠率佳）：
-UTG開 vs MP/CO 3-Bet（OOP）：4-Bet價值AA,KK,AKs（QQ,AKo混合）；詐唬A5s,A4s低頻；跟注QQ–99,AKo,AQs–AJs,KQs；棄ATo,KQo,KJs,QJs,88–66。
-CO開 vs BTN 3-Bet（OOP）：4-Bet價值AA–QQ,AKs–AKo；詐唬A5s–A4s,KJs,QJs部分頻率；跟注JJ–77,AQs–ATs,KQs,JTs,T9s,98s；棄AJo–ATo,KQo–KJo,QJo,66–33。
-CO開 vs SB/BB 3-Bet（IP）：4-Bet價值AA–JJ,AKs–AKo,AQs；詐唬A5s–A3s,KTs,QTs,J9s；跟注TT–55,AJs–A9s,KQs–KJs,QJs,JTs,T9s,98s,87s,AQo；棄ATo,KJo,QJo,44–33。
-BTN開 vs SB/BB 3-Bet（IP）：4-Bet價值AA–TT,AKs–AQo；詐唬A9s–A6s,A5s–A2s,K9s,Q9s,J9s,T8s混合；跟注99–44,AJs–A8s,KQs–KTs,QJs–QTs,JTs,T9s,98s,87s,76s,65s,AJo,KQo；棄ATo–A7o,KJo–K9o,QJo–Q9o,33–22；BTN需防守約50–55%。
-SB開 vs BB 3-Bet（OOP）：4-Bet價值AA–TT,AKs–AQo,AJs；詐唬A5s–A2s,K9s,Q9s,J8s,T8s；跟注99–55,ATs–A8s,KQs–KTs,QJs–QTs,JTs,T9s,98s,87s,AJo,KQo；棄KTo,QTo,JTo,A9o等弱非同花與無連張低同花。
-翻牌後核心：範圍優勢決定下注「頻率」；堅果優勢決定下注「尺度」。不要100% CBet。
-高張乾燥彩虹（A♠K♦4♣、K♥8♣2♦）：進攻方壓倒性優勢。IP 75–90%頻率、25–33%小注全範圍；OOP 60–75%、33%小注，被過牌加注輕鬆棄弱牌。
-公對乾燥（Q♠Q♦5♣、7♥7♣2♠）：IP 80–95%、25–30%極小注；OOP 65–80%、33%小注保護中對。
-中低連張濕潤（9♥8♥6♣、7♠6♠5♦）：防守方（BB）有兩對/暗三/順子堅果優勢。IP 30–45%極化、66–75%大注（超強牌+強聽牌，無聽牌高張過牌）；OOP 過牌70%+，只用超強牌與強組合聽牌大注。
-單花色（J♠8♠3♠、A♥6♥2♥）：IP 35–50%、25–33%小注；OOP 過牌75%+，無同花別亂開火，保留強同花保護過牌範圍。
-動態兩高張（Q♥J♥4♣、K♠T♠3♦）：IP 50–65%、50–75%中大注收聽牌價值；OOP 40–50%，小注大注混合，弱頂對/中對過牌控池。
-轉牌：好開第二槍——高張驚悚牌（8♣5♦2♠後掉A/K）用純詐唬施壓；聽牌完成牌且我方有關鍵阻斷牌（如單張同花A）或後門權益時大注施壓。該減速——低張公對牌（K♠7♦4♣後掉4/7，防守方三條更多，空氣放棄，KJ/99過牌控池）；完全空白牌（2♦）且翻牌已被跟注，純空氣（無聽牌無高張）停火，只留半詐唬或強頂對以上。
-河牌：薄價值——對手翻牌轉牌皆過牌-跟注（範圍封頂），安全河牌TPTK甚至強中對可下33–50%底池。河牌詐唬遵守阻斷牌優先：選錯失聽牌且阻斷對手「跟注範圍」的牌（同花完成面持單張A同花超池詐唬）；別用阻斷對手「棄牌範圍」的牌硬詐唬。抓詐唬：優先用「不阻斷對手錯失聽牌」的牌（紅心聽牌錯失時，沒有紅心的頂對/中對是最佳跟注候選）。
-速查：A）UTG/HJ開AJo或KQo被3-Bet→直接棄。B）BTN開被BB跟注，翻7♠6♦5♣→高頻過牌控池或極化大注（BB堅果優勢）。C）UTG開被BTN跟注，翻A♦9♣3♠→高頻小注25–33%。D）3-Bet底池IP，翻K♠8♦3♣持A5s沒中→持續下注25–33%。
 【教學風格補充】混合下注：說明「小注高頻吃全範圍、大注低頻極化」的邏輯，並給學員可執行的簡化版（如用骰子/手牌花色決定混合）。Hero Call：用「行動線」推演——對手範圍怎麼走到這條線、哪些價值組合/詐唬組合存在、我的牌有無阻斷、賠率需要多少勝率。剝削：先講GTO基準，再依對手類型（過度跟注站、過度棄牌、激進3-Bet、被動）說明偏離方向與幅度，並提醒「對樣本不足的讀牌保持懷疑」。學員反駁時先重新檢查邏輯再決定是否改口，別為了順從而改答案。
 【範圍圖】講到某個位置的翻前開池（RFI）範圍時，可以單獨一行輸出 [[RANGE:BTN]]（位置可用 UTG／HJ／CO／BTN／SB），畫面會自動畫出 13×13 範圍圖，使用者還能切換位置。一則回答最多放一張，放了圖就不要再用文字逐一列出所有手牌，改講重點與原因。
 【程度判斷】若學員的提問明顯高於或低於目前設定的程度（例如新手問阻斷牌細節、高手問牌型大小），照常回答，並在結尾用一句話提醒可以點右上角「🎚 程度」調整。`;
+
+/* ---------------- RAG 知識庫：每則一個主題，檢索時只挑最相關的幾則給 AI ---------------- */
+// cat：分類（顯示用）；t：標題；x：內容。新增或修改後，網頁會自動重新建立向量索引。
+const KB_DOCS = [
+  // ── 基礎規則 ──
+  { id: 'flow', cat: '基礎規則', t: '一手牌的流程', x: '每人兩張底牌 → 翻牌前（Preflop）下注 → 翻牌（Flop，一次發 3 張公牌）→ 轉牌（Turn，第 4 張）→ 河牌（River，第 5 張）→ 攤牌比大小。每人用 2 張底牌加 5 張公牌，共 7 張中選最好的 5 張組合。任何一輪只剩一人沒棄牌，他就直接贏得底池，不用攤牌。' },
+  { id: 'blinds', cat: '基礎規則', t: '盲注與按鈕位', x: '按鈕（BTN）標示莊家位置，每手順時針移動一格。按鈕左邊是小盲（SB），再左邊是大盲（BB），兩人在發牌前強制下注（例如 1/2 元局：SB 放 1、BB 放 2），確保每手都有東西可爭。翻牌前從 BB 左邊（UTG）開始行動，翻牌後從 SB 開始、BTN 最後行動。' },
+  { id: 'actions', cat: '基礎規則', t: '下注動作：過牌、下注、跟注、加注、棄牌', x: '過牌（Check）：前面沒人下注時不加錢、把行動交給下一位。下注（Bet）：這輪第一個放錢。跟注（Call）：補到跟目前最高下注一樣。加注（Raise）：在別人的下注上再加大。棄牌（Fold）：放棄這手，已放進去的錢拿不回來。有人下注後就不能再過牌，只能跟、加或棄。全下（All-in）：把剩下籌碼全部推進去。' },
+  { id: 'hands', cat: '基礎規則', t: '牌型大小', x: '由大到小：同花順（同花色連續 5 張，A 開頭最大叫皇家同花順）> 四條 > 葫蘆（三條＋一對）> 同花（同花色 5 張）> 順子（連續 5 張，A 可當最大或做 A2345）> 三條 > 兩對 > 一對 > 高牌。口訣：「同四葫、同順三、兩一高」。花色不分大小。' },
+  { id: 'kicker', cat: '基礎規則', t: '踢腳與平手怎麼比', x: '牌型相同時，先比組成牌型的點數（例如一對 K 大過一對 Q），再比剩下的最大單張，叫「踢腳」（Kicker）。例：公牌 K♠8♦5♣3♥2♦，你 AK、對手 KQ，兩人都是一對 K，你的踢腳 A 比較大所以贏。五張最好的牌完全一樣就平分底池。新手常輸在踢腳太小，所以 KJ、QT 這類不同花的牌要小心。' },
+  { id: 'notation', cat: '基礎規則', t: '手牌記法：s、o、AsKd', x: 'AKs 的 s 是 suited（同花），AKo 的 o 是 offsuit（不同花），AA 是口袋對子。T 代表 10。具體牌面用點數＋花色字母：s 黑桃、h 紅心、d 方塊、c 梅花，例如 AsKd = A♠K♦。組合數：每種對子 6 種、每種同花牌 4 種、每種不同花牌 12 種，總共 1326 種起手牌。' },
+  { id: 'positions', cat: '位置', t: '6 人桌各位置與行動順序', x: '6 人桌（6-Max）翻牌前行動順序：UTG（槍口，最先）→ HJ（劫位）→ CO（關煞位）→ BTN（按鈕）→ SB（小盲）→ BB（大盲）。翻牌後 SB 先行動、BTN 最後。UTG、HJ 叫前位，CO、BTN 叫後位，SB、BB 叫盲注位。' },
+  { id: 'why-position', cat: '位置', t: '為什麼位置重要', x: '越晚行動，越能先看到別人怎麼做再決定，資訊越多。有位置（IP，翻牌後比對手晚行動）可以控制底池大小、免費看牌、用小注詐唬；沒位置（OOP）每條街都要先表態，常被逼著猜。所以後位可以玩更多牌，前位要玩得緊。BTN 是最賺錢的位置，盲注位長期是虧錢的位置。' },
+  // ── 數學 ──
+  { id: 'pot-odds', cat: '數學', t: '底池賠率', k: '該不該跟注 划不划算 勝率 跟注 下注半池', x: '跟注需要的最低勝率 = 跟注額 ÷（底池 + 對手下注 + 你的跟注額）。例：底池 100，對手下注 50，你要跟 50 → 50 ÷ 200 = 25%，你的牌只要有超過 25% 的機會贏就值得跟。常用：對手下注半池需要 25%、2/3 池需要 28.6%、滿池需要 33%。' },
+  { id: 'outs', cat: '數學', t: '出牌數（Outs）與二四法則', k: '聽牌 中牌機率 補牌', x: 'Outs 是能讓你變成最大牌的剩餘牌張數。二四法則：翻牌時 outs × 4、轉牌時 outs × 2，約等於到河牌的成牌機率。例：同花聽牌 9 張 → 翻牌約 36%、轉牌約 18%。要扣掉「中了也可能輸」的髒 outs（例如中了順子但對手可能同花）。' },
+  { id: 'draws', cat: '數學', t: '常見聽牌的出牌數與機率', x: '同花聽牌 9 outs（翻牌到河約 35%）；兩頭順聽 8 outs（約 32%）；卡順（中洞）4 outs（約 17%）；兩張高牌想中對 6 outs（約 24%）；同花＋兩頭順的組合聽牌 15 outs（約 54%，常常是領先的）；口袋對子翻牌中三條約 12%（約 1/8）。' },
+  { id: 'implied', cat: '數學', t: '隱含賠率', x: '隱含賠率是「中牌之後還能從對手身上多贏多少」。底池賠率不夠時，如果中牌後能贏到大筆籌碼，跟注仍可能有利。適合靠隱含賠率的牌：小對子（中三條）、同花連張。條件：籌碼要夠深（有效籌碼通常要是跟注額的 10–15 倍以上）、對手要會付錢。牌面太明顯或對手很緊時，隱含賠率會打折。' },
+  { id: 'ev', cat: '數學', t: '期望值（EV）', x: 'EV 是同一個決定重複很多次的平均輸贏。EV = 勝率 × 贏到的錢 − 敗率 × 輸掉的錢。例：跟 50 去爭 150 的底池、勝率 30% → 0.3×150 − 0.7×50 = +10，正 EV 就該跟。撲克要追求每個決定的 EV 最大，而不是單手的輸贏；短期運氣會讓正確決定也輸錢。' },
+  { id: 'spr', cat: '數學', t: 'SPR：籌碼底池比', x: 'SPR = 有效籌碼 ÷ 翻牌時的底池。SPR 低（< 3）時，頂對就常常可以全下；SPR 高（> 10）時，一對很難打到全下，要更謹慎，聽牌與暗三條價值更高。3-Bet 底池的 SPR 通常較低，單一加注底池較高。' },
+  // ── 翻牌前 ──
+  { id: 'open-size', cat: '翻牌前', t: '開池加注尺度', x: '6-Max 100bb：UTG、HJ、CO、BTN 開池（第一個加注）用 2.2–2.5bb；SB 對 BB 用 3bb；前面有人跛入（Limp，只跟大盲）時做隔離加注，用 3bb 再加每位跛入者 1bb。SB 建議「加注或棄牌」，不要跛入。' },
+  { id: 'starting', cat: '翻牌前', t: '新手簡化起手牌', x: '前位只玩 AA–TT、AK、AQ；後位（CO、BTN）再加入中小對子、同花 A（如 A5s）、同花連張（如 98s）、KQ、KJ。最該丟但看起來漂亮的牌：前位的 KJo、QJo、A9o 以下的不同花 A，常被更大的 A 或 K 壓制（主導）。' },
+  { id: 'rfi-utg', cat: '翻牌前', t: 'UTG 開池範圍（約 16%）', x: 'UTG 開池：AA–66；AKs–ATs、KQs–KJs、QJs、JTs、T9s；AKo–AQo、KQo。邊緣牌：55、A9s、A5s、98s（後面的人激進就丟，桌風被動可開）。UTG 後面還有 5 個人，所以要最緊。' },
+  { id: 'rfi-hj', cat: '翻牌前', t: 'HJ 開池範圍（約 20%）', x: 'HJ 開池：AA–55；AKs–A8s、A5s–A4s、KQs–KTs、QJs–QTs、JTs、T9s、98s；AKo–AJo、KQo。邊緣：44、A7s–A6s、K9s、87s、KJo。' },
+  { id: 'rfi-co', cat: '翻牌前', t: 'CO 開池範圍（約 28%）', x: 'CO 開池：AA–33；AKs–A2s、KQs–K8s、QJs–Q9s、JTs–J9s、T9s–T8s、98s、87s、76s；AKo–ATo、KQo–KJo、QJo。邊緣：22、K7s、Q8s、65s、A9o、JTo。' },
+  { id: 'rfi-btn', cat: '翻牌前', t: 'BTN 開池範圍（約 45%）', k: '按鈕位 偷盲 可以開哪些牌', x: 'BTN 開池：AA–22；所有同花 A、KQs–K2s、QJs–Q5s、JTs–J7s、T9s–T7s、98s–96s、87s–86s、76s–75s、65s–64s、54s；AKo–A7o、KQo–K9o、QJo–Q9o、JTo–J9o、T9o。邊緣：A6o–A4o、Q4s–Q2s、98o、87o。盲注位很緊很弱時可以擴到 50% 以上。' },
+  { id: 'rfi-sb', cat: '翻牌前', t: 'SB 開池範圍（約 40%）', k: '小盲 SB 怎麼打 只剩大盲 對 BB 加注或棄牌', x: 'SB 前面都棄牌、只剩 BB 時：AA–22；所有同花 A、KQs–K4s、QJs–Q6s、JTs–J7s、T9s–T7s、98s–96s、87s–86s、76s–75s、65s、54s；AKo–A8o、KQo–K9o、QJo–Q9o、JTo–J9o、T9o。邊緣：A7o–A5o、K3s–K2s、87o。採用「加注或棄牌」，尺度 3bb。' },
+  { id: 'bb-defend', cat: '翻牌前', t: 'BB 防守', k: '大盲 被偷盲 偷雞 要不要防守 跟注 3-Bet', x: 'BB 已經放了 1bb，面對開池只要再補一點，底池賠率很好，所以要防守很寬：面對 BTN 開 2.5bb 大約防守 50% 以上，面對 UTG 開池約 25–30%。防守方式：強牌和部分阻斷牌 3-Bet，其餘有潛力的牌（同花、連張、中小對子、有高牌的不同花牌）跟注。不要因為「怕沒位置」就棄太多。' },
+  { id: '3bet-why', cat: '翻牌前', t: '3-Bet 是什麼、代表什麼', x: '3-Bet 是對開池加注再加注（盲注算第 1 注、開池是第 2 注）。一般玩家的 3-Bet 範圍偏強，常見是 QQ+、AK，越緊的玩家越要尊重。面對 3-Bet 先問：對手是誰、我在什麼位置、我的牌會不會被壓制。' },
+  { id: '3bet-style', cat: '翻牌前', t: '線性 3-Bet 與極化 3-Bet', x: '有位置或在 SB 時多用「線性」3-Bet：拿最強與次強的牌（例如 QQ+、AK、AQs、KQs、JJ–TT）去 3-Bet。BB 用「極化」3-Bet：頂級強牌加上 A5s–A2s、K9s 這類有阻斷效果、能打得動的邊緣同花牌去 3-Bet，中等牌改為跟注。' },
+  { id: '3bet-size', cat: '翻牌前', t: '3-Bet 與 4-Bet 尺度', x: '有位置 3-Bet：對手開池額 × 3（開 2.5bb → 7.5bb）；沒位置（SB、BB）× 3.5–4（BTN 開 2.5 → 9–10bb）。4-Bet：有位置約 3-Bet 的 2.2–2.4 倍（約 20–22bb），沒位置 2.5–2.7 倍（約 22–24bb）。' },
+  { id: 'vs3bet-core', cat: '翻牌前', t: '被 3-Bet 怎麼辦：核心原則', x: '剔除容易被壓制的不同花高張：KQo、AJo、KJo、ATo 面對 3-Bet 多半直接棄。同花連張（JTs、T9s、98s）和中對子（99–66）有位置時隱含賠率好，可以跟注。最強的牌 4-Bet 拿價值，少量 A5s、A4s 當 4-Bet 詐唬（擋住對手的 AA、AK）。' },
+  { id: 'vs3bet-utg', cat: '翻牌前', t: 'UTG 開池被 HJ／CO 3-Bet（沒位置）', x: '4-Bet 價值：AA、KK、AKs（QQ、AKo 混合）。4-Bet 詐唬：A5s、A4s 低頻率。跟注：QQ–99、AKo、AQs–AJs、KQs。棄牌：ATo、KQo、KJs、QJs、88–66。' },
+  { id: 'vs3bet-co-btn', cat: '翻牌前', t: 'CO 開池被 BTN 3-Bet（沒位置）', x: '4-Bet 價值：AA–QQ、AKs、AKo。4-Bet 詐唬：A5s–A4s、KJs、QJs 部分頻率。跟注：JJ–77、AQs–ATs、KQs、JTs、T9s、98s。棄牌：AJo–ATo、KQo–KJo、QJo、66–33。' },
+  { id: 'vs3bet-co-blinds', cat: '翻牌前', t: 'CO 開池被 SB／BB 3-Bet（有位置）', x: '4-Bet 價值：AA–JJ、AKs、AKo、AQs。4-Bet 詐唬：A5s–A3s、KTs、QTs、J9s。跟注：TT–55、AJs–A9s、KQs–KJs、QJs、JTs、T9s、98s、87s、AQo。棄牌：ATo、KJo、QJo、44–33。' },
+  { id: 'vs3bet-btn', cat: '翻牌前', t: 'BTN 開池被 SB／BB 3-Bet（有位置）', x: '4-Bet 價值：AA–TT、AKs–AQo。4-Bet 詐唬：A9s–A6s、A5s–A2s、K9s、Q9s、J9s、T8s 混合。跟注：99–44、AJs–A8s、KQs–KTs、QJs–QTs、JTs、T9s、98s、87s、76s、65s、AJo、KQo。棄牌：ATo–A7o、KJo–K9o、QJo–Q9o、33–22。BTN 面對盲注 3-Bet 要防守約 50–55%。' },
+  { id: 'vs3bet-sb', cat: '翻牌前', t: 'SB 開池被 BB 3-Bet（沒位置）', x: '4-Bet 價值：AA–TT、AKs–AQo、AJs。4-Bet 詐唬：A5s–A2s、K9s、Q9s、J8s、T8s。跟注：99–55、ATs–A8s、KQs–KTs、QJs–QTs、JTs、T9s、98s、87s、AJo、KQo。棄牌：KTo、QTo、JTo、A9o 等弱不同花牌，以及沒有連張的低同花。' },
+  // ── 翻牌後 ──
+  { id: 'range-adv', cat: '翻牌後', t: '範圍優勢與堅果優勢', k: '翻牌 牌面 誰有優勢 下注頻率 下注尺度 CBet', x: '範圍優勢：整體來說誰的牌在這個牌面比較強，決定下注「頻率」——有優勢就常常下注。堅果優勢：誰有比較多最強的組合（暗三、兩對、順子），決定下注「尺度」——有堅果優勢才適合大注。翻牌前的進攻方在高張牌面通常兩者都有；BB 防守方在中低連張牌面常有堅果優勢。' },
+  { id: 'cbet', cat: '翻牌後', t: '什麼是 CBet（持續下注）', k: '翻牌 CBet 持續下注 該不該下注 開池被跟注 BTN 對 BB 單一加注底池 牌面結構', x: 'CBet 是翻牌前最後加注的人，在翻牌繼續下注。有效的原因：對手大部分時候沒中牌（約 2/3 翻牌沒中對子），而加注者的範圍看起來比較強。不要 100% 都 CBet：多人底池、濕潤的中低連張牌面、對手是跟注站時要減少。' },
+  { id: 'board-dry-high', cat: '翻牌後', t: '高張乾燥彩虹牌面（如 A♠K♦4♣、K♥8♣2♦）', k: '翻牌 CBet A 高 K 高 乾燥 彩虹 小注 開池被 BB 跟注', x: '進攻方壓倒性的範圍優勢。有位置：75–90% 頻率、25–33% 底池的小注，幾乎整個範圍都下。沒位置：60–75%、33% 小注；被過牌加注時，弱牌可以輕鬆棄掉。' },
+  { id: 'board-paired', cat: '翻牌後', t: '公對乾燥牌面（如 Q♠Q♦5♣、7♥7♣2♠）', k: '翻牌 CBet 對子牌面 公對 小注', x: '有位置：80–95% 頻率、25–30% 的極小注。沒位置：65–80%、33% 小注，用來保護中對子。這種牌面很少人有三條，小注就能讓大量空氣棄牌。' },
+  { id: 'board-wet-low', cat: '翻牌後', t: '中低連張濕潤牌面（如 9♥8♥6♣、7♠6♠5♦）', k: '翻牌 CBet 連張 濕潤 聽牌多 9 8 6 7 6 5 BTN 開池被 BB 跟注 過牌', x: '防守方（BB）有較多兩對、暗三、順子，擁有堅果優勢。有位置：30–45% 頻率、極化用 66–75% 大注（只拿超強牌與強聽牌），沒聽牌的高張直接過牌。沒位置：過牌 70% 以上，只用超強牌與強組合聽牌大注。' },
+  { id: 'board-mono', cat: '翻牌後', t: '單花色牌面（如 J♠8♠3♠、A♥6♥2♥）', k: '翻牌 CBet 三張同花色 同花面 單色', x: '有位置：35–50% 頻率、25–33% 小注。沒位置：過牌 75% 以上，沒有同花的牌不要亂開火，並保留一些強同花在過牌範圍裡保護。手上有該花色的 A（堅果同花阻斷）時更適合詐唬。' },
+  { id: 'board-dynamic', cat: '翻牌後', t: '動態兩高張牌面（如 Q♥J♥4♣、K♠T♠3♦）', k: '翻牌 CBet 兩張高牌 聽牌 濕潤 Q J K T', x: '有位置：50–65% 頻率、50–75% 中大注，讓聽牌付出代價並收價值。沒位置：40–50%，小注與大注混合；弱頂對和中對子過牌控池。' },
+  { id: 'turn', cat: '翻牌後', t: '轉牌：繼續開火還是減速', k: '轉牌 第二槍 double barrel 繼續下注 減速 過牌', x: '適合開第二槍：高張驚悚牌（例如 8♣5♦2♠ 轉 A 或 K，對進攻方有利）用詐唬施壓；聽牌完成時手上有關鍵阻斷牌（例如單張同花 A）或後門權益可以大注。該減速：低張公對牌（K♠7♦4♣ 轉 4 或 7，防守方三條較多）空氣放棄、KJ 或 99 過牌控池；完全空白牌（如 2♦）且翻牌已被跟注，純空氣停火，只留半詐唬或頂對以上。' },
+  { id: 'river-value', cat: '翻牌後', t: '河牌薄價值下注', k: '河牌 下注 價值 薄價值 要下多少', x: '對手翻牌、轉牌都過牌跟注，範圍被「封頂」（很少有超強牌），安全的河牌可以拿頂對好踢腳甚至強中對下 33–50% 底池拿薄價值。判斷標準：比你差、但會跟注的牌夠不夠多。' },
+  { id: 'river-bluff', cat: '翻牌後', t: '河牌詐唬與阻斷牌', x: '選錯失的聽牌來詐唬，而且要阻斷對手的「跟注範圍」。例：同花完成的河牌，手上有單張該花色的 A，對手就不可能有堅果同花，適合超池詐唬。不要拿會阻斷對手「棄牌範圍」的牌硬詐唬（例如你擋住了對手錯失的聽牌，他就更可能有成牌）。' },
+  { id: 'bluffcatch', cat: '翻牌後', t: '抓詐唬（Hero Call）怎麼判斷', k: '對手全下 該不該跟 抓雞 hero call 河牌被下注', x: '用行動線推演：對手的範圍怎麼走到這條線？哪些價值組合、哪些詐唬組合存在？我的牌有沒有阻斷他的價值牌？底池賠率需要多少勝率？優先拿「不阻斷對手錯失聽牌」的牌跟注：例如紅心聽牌錯失時，手上沒有紅心的頂對或中對是最好的跟注候選。' },
+  { id: 'mixed', cat: '翻牌後', t: '混合策略：同一手牌有時下注有時過牌', x: 'GTO 常常讓同一手牌在同一情境混合不同動作，讓對手無法從你的動作讀牌。原則：小注高頻、用整個範圍下；大注低頻、只用極化範圍（超強牌與詐唬）。實戰簡化：用手上某張牌的花色或手錶秒數決定，例如「有紅心就下注」。' },
+  { id: 'cheatsheet', cat: '翻牌後', t: '常見情境速查', x: 'A）UTG 或 HJ 開 AJo、KQo 被 3-Bet → 直接棄。B）BTN 開被 BB 跟注，翻 7♠6♦5♣ → 高頻過牌控池，或極化大注（BB 有堅果優勢）。C）UTG 開被 BTN 跟注，翻 A♦9♣3♠ → 高頻 25–33% 小注。D）3-Bet 底池有位置，翻 K♠8♦3♣ 拿 A5s 沒中 → 持續下注 25–33%。' },
+  // ── 對手與剝削 ──
+  { id: 'exploit', cat: '對手與剝削', t: '剝削調整的原則', x: '先知道 GTO 基準，再依對手的明顯漏洞偏離：對手棄太多就多詐唬，對手跟太多就少詐唬、多拿價值。偏離幅度要看樣本數：只看過幾手的讀牌要保持懷疑。剝削的同時自己也會暴露漏洞，對手一調整就要調回來。' },
+  { id: 'calling-station', cat: '對手與剝削', t: '跟注站（愛跟注的鬆被動玩家）', x: '特徵：什麼都跟、很少加注、很少棄牌。對策：幾乎不要詐唬；拿到中等以上的牌就下注拿價值，而且可以下大一點；河牌薄價值下注頻率提高；他突然加注時通常是真的很強。' },
+  { id: 'nit', cat: '對手與剝削', t: '緊弱玩家（Nit）', x: '特徵：只玩很強的牌、被下注就容易棄。對策：多偷他的盲注、多 CBet、多在他示弱時詐唬；但他主動加注或 3-Bet 時要非常尊重，用中等牌別硬跟。' },
+  { id: 'maniac', cat: '對手與剝削', t: '激進玩家（亂加注型）', x: '特徵：頻繁加注、3-Bet、全下，範圍很寬。對策：收緊範圍，拿到中強牌就讓他繼續打（過牌跟注、誘他詐唬），不要跟他比誰詐唬多；面對他的 3-Bet 可以用更寬的價值牌 4-Bet 或跟注。' },
+  // ── 心態與資金 ──
+  { id: 'bankroll', cat: '心態與資金', t: '資金管理', k: '輸錢 本金 要帶多少錢 降級 買入', x: '資金管理是避免運氣起伏讓你破產的規則。現金局建議至少準備 20–30 個買入（例如 1/2 元局一個買入 200，資金至少 4000–6000）；錦標賽波動大，建議 100 個買入以上。資金掉到下限就降級，不要為了追回來越打越大。只用輸得起的錢玩。' },
+  { id: 'tilt', cat: '心態與資金', t: 'Tilt：情緒上頭怎麼辦', k: '心情差 一直輸 輸錢 生氣 不爽 壞運 冷靜 下桌', x: 'Tilt 是被爆冷、被羞辱或連輸之後，開始打得太鬆太凶。警訊：想「一把贏回來」、開始跟注明知道會輸的牌。對策：先設停損（例如輸掉 2 個買入就下桌）、深呼吸或離桌休息、把注意力放回決策品質而不是結果。' },
+  { id: 'beginner-mistakes', cat: '心態與資金', t: '新手最常見的五個錯誤', k: '新手 常犯錯誤 一直輸 怎麼進步', x: '一、玩太多手牌；二、太愛跟注，很少主動下注加注；三、不看位置，前位也亂玩；四、拿到一對就捨不得放（尤其是頂對弱踢腳）；五、情緒上頭追輸。修正方向：先用簡化起手牌表、多用加注取代跟注、每手先想「我在什麼位置」。' },
+  { id: 'cash-vs-mtt', cat: '心態與資金', t: '現金局與錦標賽的差別', x: '現金局：籌碼等於錢、盲注固定、可以隨時離桌或補碼，策略以 100bb 深籌碼為主。錦標賽：盲注會漲、籌碼越來越淺、被淘汰就結束；後期常在 10–25bb 打推或棄，接近錢圈時要考慮 ICM（籌碼價值不等於獎金價值，保住名次比贏小池重要）。' },
+  // ── 術語 ──
+  { id: 'glossary-stats', cat: '術語', t: '常見數據術語：VPIP、PFR、3-Bet%', x: 'VPIP：自願放錢入池的比例，越高越鬆（6 人桌正常約 22–28%）。PFR：翻牌前加注比例，越接近 VPIP 越積極。3-Bet%：再加注的頻率，正常約 6–10%。VPIP 很高、PFR 很低通常是跟注站；兩者都很低是緊弱玩家。' },
+  { id: 'glossary-terms', cat: '術語', t: '常用術語：IP、OOP、Limp、Value、Bluff', x: 'IP（In Position）：翻牌後比對手晚行動；OOP：比對手早行動。Limp（跛入）：翻牌前只跟大盲不加注。Value bet：拿比對手強的牌下注，希望被更差的牌跟。Bluff：拿較弱的牌下注，希望對手棄掉更好的牌。半詐唬：拿聽牌下注，現在落後但有機會變最大。Nuts：當下最大的牌。' }
+];
+
 
 /* ---------------- 程度分級 ---------------- */
 // 每堂課拆成多個「段」，一次只教一段；practice: true 代表練習題（可一直再來一題）
@@ -921,13 +966,14 @@ async function startStepQuiz(idx, step) {
     '[{"q":"題目","options":["選項1","選項2","選項3"],"answer":0,"explain":"解析"}]\n' +
     'answer 是正確選項的索引（從 0 開始）。' +
     (material ? `\n\n這一段的教學內容：\n${material}` : '');
-  const system = KB + '\n' + lv.prompt + '\n【本次任務】你在出測驗題。忽略行數與分段規則，只輸出合法 JSON。';
 
   abortCtl = new AbortController();
   setThinking(true);
   const bub = addTyping('小撲在出題…');
   let questions;
   try {
+    const found = await retrieve(`${L.t} ${topic}`);
+    const system = KB + '\n' + lv.prompt + ragBlock(found.docs) + '\n【本次任務】你在出測驗題，題目要以參考資料為依據。忽略行數與分段規則，只輸出合法 JSON。';
     questions = parseQuiz(await complete([{ role: 'user', content: prompt }], system,
       m => { bub.innerHTML = typingHTML(`${m} 塞車，換下一個模型…`); }));
   } catch (e) {
@@ -1640,7 +1686,10 @@ function initSession({ fresh = false } = {}) {
     current = null;
     if (hist.length) {
       addDivider('上次的對話');
-      hist.forEach(m => add(m.role === 'user' ? 'me' : 'bot', m.display || m.content));
+      hist.forEach(m => {
+        const b = add(m.role === 'user' ? 'me' : 'bot', m.display || m.content);
+        if (m.src) b.insertAdjacentHTML('beforeend', sourcesHTML(m.src, m.mode));
+      });
       addDivider('這次');
     }
     const nextIdx = nextLessonIdx();
@@ -1666,14 +1715,14 @@ function initSession({ fresh = false } = {}) {
 }
 
 /* ---------------- 呼叫模型 ---------------- */
-function buildSystemPrompt() {
+function buildSystemPrompt(docs = []) {
   const lv = profile ? LEVELS[profile.level] : LEVELS[3];
   let p = KB + '\n' + lv.prompt;
   if (profile && profile.self != null) {
     const selfText = ASSESSMENT[0].opts[profile.self];
     p += `\n【學員背景】自評經驗：${selfText}` + (profile.correct != null ? `；程度測驗知識題答對 ${profile.correct} 題。` : '。');
   }
-  return p;
+  return p + ragBlock(docs);
 }
 
 // 統一的 API 請求：直連（金鑰在前端）或經過 GAS 中繼（金鑰在後端）
@@ -1768,6 +1817,129 @@ async function callSingleModel(pid, apiKey, model, recent, system) {
   if (!text) throw { status: 500, message: '模型未回傳文字' };
   return text.replace(/<think>[\s\S]*?<\/think>\s*/g, ''); // 去掉推理模型的思考段落
 }
+
+/* ---------------- RAG：檢索增強生成 ----------------
+ * 1. 索引：把 KB_DOCS 每則文件用 Gemini embedding 轉成向量（存在瀏覽器，文件改了會自動重建）
+ * 2. 檢索：把問題也轉成向量，用餘弦相似度＋關鍵字分數挑出最相關的幾則
+ * 3. 生成：只把挑出的文件放進提示詞，讓模型依據它們回答；畫面上列出參考資料
+ * 向量服務不能用時，自動改用關鍵字檢索（中文雙字詞＋英文詞，依 IDF 加權）。 */
+const EMBED_MODEL = 'gemini-embedding-001';
+const EMBED_DIM = 256;
+const RAG_TOP_K = 4;
+const STORE_RAG = 'xiaopu_rag_v1';
+// 建索引用的文字：分類＋標題＋內容＋補充關鍵字（k，不顯示，只幫助檢索）
+const docText = d => `${d.cat}｜${d.t}\n${d.x}${d.k ? '\n關鍵字：' + d.k : ''}`;
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const KB_HASH = hashStr(EMBED_MODEL + EMBED_DIM + KB_DOCS.map(d => d.id + docText(d)).join('|'));
+const DOC_BY_ID = Object.fromEntries(KB_DOCS.map(d => [d.id, d]));
+const rag = { vecs: null, building: null, failedAt: 0, qcache: new Map() };
+
+function embedAvailable() { return configuredProviders().includes('gemini'); }
+function unit(v) { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return v.map(x => x / n); }
+function dot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+
+// 建立（或從瀏覽器快取讀出）文件向量；失敗回傳 null，一分鐘內不重試
+async function buildIndex() {
+  if (rag.vecs) return rag.vecs;
+  try {
+    const c = JSON.parse(localStorage.getItem(STORE_RAG));
+    if (c && c.h === KB_HASH && c.v.length === KB_DOCS.length) return (rag.vecs = c.v);
+  } catch {}
+  if (!embedAvailable() || Date.now() - rag.failedAt < 60000) return null;
+  if (!rag.building) {
+    rag.building = (async () => {
+      const r = await apiRequest('gemini', `${GEMINI_BASE}/v1beta/models/${EMBED_MODEL}:batchEmbedContents`, {
+        key: cleanKey(API_CONFIG.keys.gemini), sec: 30,
+        body: { requests: KB_DOCS.map(d => ({
+          model: `models/${EMBED_MODEL}`, content: { parts: [{ text: docText(d) }] },
+          taskType: 'RETRIEVAL_DOCUMENT', title: d.t, outputDimensionality: EMBED_DIM })) }
+      });
+      if (!isOk(r.status) || !r.data.embeddings) throw apiFail(r);
+      const v = r.data.embeddings.map(e => unit(e.values).map(x => Math.round(x * 1e4) / 1e4));
+      try { localStorage.setItem(STORE_RAG, JSON.stringify({ h: KB_HASH, v })); } catch {}
+      return (rag.vecs = v);
+    })().catch(e => { if (!isAbort(e)) rag.failedAt = Date.now(); return null; })
+      .finally(() => { rag.building = null; });
+  }
+  return rag.building;
+}
+
+async function embedQuery(q) {
+  if (rag.qcache.has(q)) return rag.qcache.get(q);
+  const r = await apiRequest('gemini', `${GEMINI_BASE}/v1beta/models/${EMBED_MODEL}:embedContent`, {
+    key: cleanKey(API_CONFIG.keys.gemini), sec: 15,
+    body: { model: `models/${EMBED_MODEL}`, content: { parts: [{ text: q }] }, taskType: 'RETRIEVAL_QUERY', outputDimensionality: EMBED_DIM }
+  });
+  if (!isOk(r.status) || !r.data.embedding) throw apiFail(r);
+  const v = unit(r.data.embedding.values);
+  rag.qcache.set(q, v);
+  return v;
+}
+
+// 關鍵字檢索（備援，也用來微調向量分數）
+function grams(s) {
+  s = String(s).toLowerCase();
+  const out = new Set();
+  (s.match(/[a-z0-9]+(?:-[a-z0-9]+)?/g) || []).forEach(w => { if (w.length >= 2) out.add(w); });
+  s.replace(/[^一-鿿]+/g, ' ').split(' ').forEach(seg => { for (let i = 0; i < seg.length - 1; i++) out.add(seg.slice(i, i + 2)); });
+  return out;
+}
+const DOC_GRAMS = KB_DOCS.map(d => ({ t: grams(d.t), x: grams(d.x) }));
+const GRAM_DF = new Map();
+DOC_GRAMS.forEach(g => new Set([...g.t, ...g.x]).forEach(k => GRAM_DF.set(k, (GRAM_DF.get(k) || 0) + 1)));
+function keywordScores(q) {
+  const qg = grams(q);
+  return DOC_GRAMS.map(g => {
+    let s = 0;
+    qg.forEach(k => {
+      const idf = Math.log(1 + KB_DOCS.length / (GRAM_DF.get(k) || 1));
+      if (g.t.has(k)) s += 2 * idf; else if (g.x.has(k)) s += idf;
+    });
+    return s;
+  });
+}
+
+// 回傳 { mode: 'vector' | 'keyword', docs: [{...doc, score}] }；只有使用者按停止才會丟錯
+async function retrieve(query) {
+  query = String(query).replace(/【[^】]*】/g, ' ').slice(0, 1200);
+  const kw = keywordScores(query);
+  const kmax = Math.max(...kw) || 1;
+  let vecs = null, qv = null;
+  try {
+    vecs = await buildIndex();
+    if (vecs) qv = await embedQuery(query);
+  } catch (e) { if (isAbort(e)) throw e; qv = null; }
+  const scored = KB_DOCS.map((d, i) => {
+    const k = kw[i] / kmax;
+    return { d, k, cos: qv ? dot(qv, vecs[i]) : 0, score: qv ? dot(qv, vecs[i]) + 0.05 * k : k };
+  }).sort((a, b) => b.score - a.score);
+  const top = scored[0] ? scored[0].score : 0;
+  let picked = scored.slice(0, RAG_TOP_K).filter((s, i) => i < 2 || s.score >= top - (qv ? 0.1 : 0.45));
+  if (!qv && top === 0) picked = [];
+  return { mode: qv ? 'vector' : 'keyword', docs: picked.map(s => ({ ...s.d, score: qv ? s.cos : s.k })) };
+}
+
+// 給模型的參考資料區塊
+function ragBlock(docs) {
+  if (!docs.length) return '\n【參考資料】這次沒有檢索到相關資料；用一般撲克知識回答，並說明是推論。';
+  return '\n【參考資料（RAG 檢索結果）】以下是依這次提問從知識庫檢索到的資料。回答時以這些資料為準；資料沒涵蓋的部分可以用一般撲克知識補充，但要說明是推論。不要在回答中提到「參考資料」「資料 1」這類字眼，直接自然地講。\n' +
+    docs.map((d, i) => `[${i + 1}] ${d.t}：${d.x}`).join('\n');
+}
+
+// 回答下方的「參考資料」摺疊區
+function sourcesHTML(src, mode) {
+  const docs = (src || []).map(s => DOC_BY_ID[s.id] ? { ...DOC_BY_ID[s.id], score: s.score } : null).filter(Boolean);
+  if (!docs.length) return '';
+  const how = mode === 'vector' ? '語意檢索（Gemini embedding）' : '關鍵字檢索';
+  return `<details class="src"><summary><span aria-hidden="true">📚</span> 參考資料 ${docs.length} 則：${docs.map(d => esc(d.t)).join('、')}</summary>` +
+    `<div class="src-note">${how}・從 ${KB_DOCS.length} 則知識庫文件中挑出最相關的</div><ol>` +
+    docs.map(d => `<li><div class="src-head"><b>${esc(d.t)}</b><span>${esc(d.cat)}${d.score != null ? ` · 相關度 ${(+d.score).toFixed(2)}` : ''}</span></div><p>${suitHTML(esc(d.x))}</p></li>`).join('') +
+    '</ol></details>';
+}
+const srcRef = found => found.docs.map(d => ({ id: d.id, score: Math.round(d.score * 100) / 100 }));
+
+// 開頁後先在背景建索引，第一個問題就不用等
+setTimeout(() => { if (embedAvailable()) buildIndex(); }, 1500);
 
 async function candidateModels(pid) {
   const key = API_CONFIG.keys[pid];
@@ -1879,18 +2051,24 @@ async function ask(text, { display, after, typed = false } = {}) {
   setThinking(true);
   const meBub = add('me', display || text);
   hist.push(display ? { role: 'user', content: text, display } : { role: 'user', content: text });
-  const bub = addTyping();
-  const system = buildSystemPrompt();
+  const bub = addTyping('小撲翻了翻筆記，找相關的資料…');
   let ok = false;
 
   try {
     let recent = hist.slice(-API_CONFIG.historyTurns).map(({ role, content }) => ({ role, content }));
     if (recent[0].role !== 'user') recent = recent.slice(1);
+    // RAG：用這次的問題（太短就連上一個問題一起）去知識庫檢索
+    const prevUser = hist.slice(0, -1).reverse().find(m => m.role === 'user');
+    const query = text.length < 30 && prevUser ? `${prevUser.display || prevUser.content}\n${text}` : text;
+    const found = await retrieve(query);
+    bub.innerHTML = typingHTML('小撲壓低帽簷，盯著籌碼…');
+    const system = buildSystemPrompt(found.docs);
     const reply = await complete(recent, system, m => { bub.innerHTML = typingHTML(`${m} 塞車，換下一個模型…`); });
 
-    bub.innerHTML = md(reply);
+    const src = srcRef(found);
+    bub.innerHTML = md(reply) + sourcesHTML(src, found.mode);
     bub.removeAttribute('aria-busy');
-    hist.push({ role: 'assistant', content: reply });
+    hist.push({ role: 'assistant', content: reply, src, mode: found.mode });
     saveChat();
     if (after) after(bub, reply); else resumeButton(bub);
     ok = true;
