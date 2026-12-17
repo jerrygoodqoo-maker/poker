@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#15201b">
+<meta name="description" content="依程度分級教學的德州撲克 AI 教練：分段課程、小測驗、實戰復盤、翻前範圍圖與快速練習。">
+<meta name="apple-mobile-web-app-title" content="小撲">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>小撲 · 德撲策略教練</title>
 <style>
 :root{
@@ -251,7 +256,7 @@ body.four-color .slot.filled.c{color:#16833f}
   .brand{gap:8px;flex:1 1 auto}
   .brand .avatar{width:38px;height:38px}
   .brand b{font-size:16px;letter-spacing:.06em}
-  .brand small,#clear-btn .btn-text{display:none}
+  .brand small,#clear-btn .btn-text,#install-btn .btn-text{display:none}
   .actions{gap:4px}
   .icon-btn{padding:0 10px}
   .deck-btn{padding:0 8px;gap:1px}
@@ -285,6 +290,7 @@ body.four-color .slot.filled.c{color:#16833f}
     </div>
   </div>
   <div class="actions">
+    <button type="button" class="icon-btn" id="install-btn" hidden aria-label="安裝 App" title="安裝成 App"><span aria-hidden="true">📲</span><span class="btn-text">安裝</span></button>
     <button type="button" class="icon-btn deck-btn" id="deck-btn" aria-pressed="false" aria-label="四色牌模式" title="四色牌：方塊藍、梅花綠"><span class="suit s">♠</span><span class="suit h">♥</span><span class="suit d">♦</span><span class="suit c">♣</span></button>
     <button type="button" class="icon-btn" id="level-btn" title="查看或調整你的程度">🎚 程度</button>
     <button type="button" class="icon-btn" id="clear-btn" title="清空目前對話" aria-label="新牌局：清空目前對話"><span aria-hidden="true">♻</span><span class="btn-text">新牌局</span></button>
@@ -2146,6 +2152,40 @@ deckBtn.addEventListener('click', () => {
 clearBtn.addEventListener('click', () => { if (!busy) { quizActive = false; drill = null; current = null; reviewState = null; initSession({ fresh: true }); } });
 
 initSession();
+
+/* ---------------- PWA：安裝成 App、離線開啟 ---------------- */
+const installBtn = document.getElementById('install-btn');
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+// Android / 電腦版 Chrome、Edge：瀏覽器判定可安裝時才顯示按鈕
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e;
+  installBtn.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installBtn.hidden = true;
+  installEvt = null;
+  announce('已安裝小撲 App');
+});
+// iPhone / iPad 沒有安裝提示，改成教使用者「加入主畫面」
+if (isIOS && !isStandalone()) installBtn.hidden = false;
+installBtn.addEventListener('click', async () => {
+  if (installEvt) {
+    installEvt.prompt();
+    const { outcome } = await installEvt.userChoice;
+    installEvt = null;
+    if (outcome === 'accepted') installBtn.hidden = true;
+    return;
+  }
+  if (busy) return;
+  add('bot', '**把小撲裝到 iPhone 主畫面：**\n1. 用 **Safari** 打開這個網頁（其他瀏覽器不行）\n2. 點下方的「分享」按鈕（方框加向上箭頭）\n3. 往下滑，選「**加入主畫面**」，再按「新增」\n\n之後從主畫面的小撲圖示打開，就是全螢幕 App。');
+  scrollDown();
+});
 </script>
 </body>
 </html>
