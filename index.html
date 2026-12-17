@@ -226,6 +226,24 @@ body.four-color .slot.filled.c{color:#16833f}
 .slot.active{outline:2px solid var(--gold);outline-offset:2px}
 .slot:disabled{cursor:default;opacity:.6}
 .street{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end}
+/* 復盤：點選行動線 */
+.street-box{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.08)}
+.al{display:flex;flex-direction:column;gap:6px}
+.al-line{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}
+.al-line li{background:var(--gold-soft);border:1px solid rgba(226,189,98,.35);color:var(--text);border-radius:999px;padding:3px 10px}
+.al-line li+li::before{content:"→ ";color:var(--mute)}
+.al-line li.al-empty{background:none;border:0;padding:0;color:var(--mute);font-size:12px}
+.al-ctl{display:grid;grid-template-columns:34px 1fr;gap:6px;align-items:start}
+.al-k{font-size:12px;color:var(--mute);padding-top:7px}
+.pick-row{display:flex;flex-wrap:wrap;gap:5px}
+.pick-row button,.al-tools button{background:var(--panel-solid);color:var(--text);border:1px solid var(--line);border-radius:999px;font:500 13px/1 var(--font);padding:7px 11px;cursor:pointer}
+.pick-row button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+.pick-row button:disabled,.al-tools button:disabled{opacity:.45;cursor:default}
+.al-custom{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.rv .al-custom input{width:64px;padding:5px 8px;border-radius:999px}
+.al-tools{display:flex;gap:6px;justify-content:flex-end}
+.al-tools button{font-size:12px;padding:5px 10px;color:var(--mute)}
+.pick-row button:focus-visible,.al-tools button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .picker{border:1px solid var(--gold);border-radius:12px;padding:8px;background:var(--gold-soft);display:flex;flex-direction:column;gap:6px}
 .pk-title{font-size:12px;color:var(--gold)}
 .pk-ranks{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
@@ -243,6 +261,7 @@ body.four-color .slot.filled.c{color:#16833f}
 }
 /* ===== 手機與觸控 ===== */
 /* 6. 觸控裝置的按鈕至少 44px */
+@media (pointer:coarse){.pick-row button,.al-tools button{min-height:44px;padding:0 14px}}
 @media (pointer:coarse){
   .icon-btn,#chips button,.opt{min-height:44px}
   .opts.row .opt{padding:10px 16px}
@@ -1461,36 +1480,151 @@ function makeCardPicker(box) {
   };
 }
 
+/* 復盤：單選／多選按鈕組 */
+function makeChoice(el, options, { multi = false, onChange } = {}) {
+  el.classList.add('pick-row');
+  el.innerHTML = options.map(o => `<button type="button" aria-pressed="false" data-v="${o}">${o}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b || b.disabled) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    if (!multi) el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(on));
+    onChange && onChange();
+  });
+  return { get: () => [...el.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.v) };
+}
+
+/* 復盤：用點的組出一條街的行動線（誰 → 動作 → 尺寸） */
+const AGGRO = new Set(['開池', '下注', '加注', '3-Bet', '4-Bet', '5-Bet', '全下']);
+const SIZED = new Set(['開池', '下注', '加注', '3-Bet', '4-Bet', '5-Bet']);
+const SIZE_OPTS = {
+  open: ['2bb', '2.5bb', '3bb', '4bb'],
+  bet: ['1/3 池', '1/2 池', '2/3 池', '3/4 池', '滿池', '1.5 倍池'],
+  raise: ['2.5 倍', '3 倍', '4 倍']
+};
+function makeActionLine(el, street, oppName, streetName) {
+  const pre = street === 'pre';
+  const steps = [];
+  let who = 'me', pending = null;
+  const whoName = w => w === 'me' ? '我' : w === 'opp' ? oppName() : '其他人';
+  const stepText = s => `${whoName(s.who)} ${s.act}${s.size ? (s.act === '開池' || s.act === '下注' ? ' ' : s.act === '加注' ? '到 ' : ' 到 ') + s.size : ''}`;
+  el.className = 'al';
+  el.innerHTML = `
+    <ol class="al-line" aria-live="polite"></ol>
+    <div class="al-ctl"><span class="al-k">誰</span><div class="al-who pick-row" role="group" aria-label="${streetName}：誰行動"></div></div>
+    <div class="al-ctl"><span class="al-k">動作</span><div class="al-acts pick-row" role="group" aria-label="${streetName}：動作"></div></div>
+    <div class="al-ctl al-size" hidden><span class="al-k">尺寸</span><div class="al-sizes pick-row" role="group" aria-label="${streetName}：下注尺寸"></div></div>
+    <div class="al-tools"><button type="button" data-tool="undo">↩ 復原</button><button type="button" data-tool="clear">清空</button><button type="button" data-tool="note" aria-expanded="false">✍️ 打字補充</button></div>
+    <input class="al-note" hidden aria-label="${streetName}補充說明" placeholder="例：對手想很久才跟注">`;
+  const $ = s => el.querySelector(s);
+  const facing = () => steps.some(s => AGGRO.has(s.act));
+  const raiseName = () => pre ? ['3-Bet', '4-Bet', '5-Bet'][Math.min(steps.filter(s => AGGRO.has(s.act) && s.act !== '全下').length - 1, 2)] || '加注' : '加注';
+  const actsNow = () => facing() ? ['棄牌', '跟注', raiseName(), '全下']
+    : pre ? ['棄牌', '跛入', '開池', '過牌', '全下'] : ['過牌', '下注', '全下'];
+  const render = () => {
+    $('.al-line').innerHTML = steps.length
+      ? steps.map(s => `<li>${esc(stepText(s))}</li>`).join('')
+      : `<li class="al-empty">${pre ? '點下面的按鈕，照順序記下翻牌前每個人的動作' : '這條街的行動（沒有就留空）'}</li>`;
+    $('.al-who').innerHTML = ['me', 'opp', 'other'].map(w =>
+      `<button type="button" data-who="${w}" aria-pressed="${w === who}">${esc(whoName(w))}</button>`).join('');
+    $('.al-acts').innerHTML = actsNow().map(a =>
+      `<button type="button" data-act="${a}" aria-pressed="${pending === a}">${a}</button>`).join('');
+    const size = $('.al-size');
+    size.hidden = !pending;
+    if (pending) {
+      const opts = pending === '開池' ? SIZE_OPTS.open : pending === '下注' ? SIZE_OPTS.bet : SIZE_OPTS.raise;
+      $('.al-sizes').innerHTML = opts.map(o => `<button type="button" data-size="${o}">${o}</button>`).join('') +
+        `<span class="al-custom"><input type="number" inputmode="decimal" min="0" step="0.5" aria-label="自訂尺寸（bb）" placeholder="自訂"><span>bb</span><button type="button" data-size="custom">確定</button></span>` +
+        `<button type="button" data-size="">不記得</button>`;
+    }
+  };
+  const push = (act, size = '') => {
+    steps.push({ who, act, size });
+    announce(stepText(steps[steps.length - 1]));
+    who = who === 'me' ? 'opp' : 'me';
+    pending = null;
+    render();
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.who) { who = b.dataset.who; render(); el.querySelector(`[data-who="${who}"]`).focus(); return; }
+    if (b.dataset.act) {
+      const a = b.dataset.act;
+      if (SIZED.has(a)) {
+        pending = pending === a ? null : a; render();
+        const f = el.querySelector('[data-size]'); f && f.focus();
+      } else push(a);
+      return;
+    }
+    if ('size' in b.dataset) {
+      let v = b.dataset.size;
+      if (v === 'custom') {
+        const n = parseFloat(el.querySelector('.al-custom input').value);
+        if (!(n > 0)) { el.querySelector('.al-custom input').focus(); return; }
+        v = n + 'bb';
+      }
+      push(pending, v);
+      return;
+    }
+    const t = b.dataset.tool;
+    if (t === 'undo' && steps.length) { const s = steps.pop(); who = s.who; pending = null; render(); announce('已復原：' + stepText(s)); }
+    if (t === 'clear') { steps.length = 0; who = 'me'; pending = null; render(); }
+    if (t === 'note') { const n = $('.al-note'); n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); if (!n.hidden) n.focus(); }
+  });
+  render();
+  return {
+    count: () => steps.length + ($('.al-note').value.trim() ? 1 : 0),
+    text: () => [steps.map(stepText).join('，'), $('.al-note').value.trim()].filter(Boolean).join('；'),
+    rename: render
+  };
+}
+
 function openReviewForm() {
   if (busy || quizActive) return;
   current = null;
   const card = document.createElement('div');
-  card.className = 'm bot review';
-  card.innerHTML = md('**🃏 實戰復盤**\n把你打過的一手牌填進來，我會**一條街一條街**拆，不會一次丟一大串。點「?」選牌；不記得的欄位留空。') + `
+  card.className = 'm bot review wide';
+  const posOpts = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'].map(p => `<option>${p}</option>`).join('');
+  card.innerHTML = md('**🃏 實戰復盤**\n全部用點的就好：點「?」選牌，行動照順序點「誰 → 動作 → 尺寸」。不記得的留空。') + `
     <div class="rv">
       <div class="rv-row">
         <label>遊戲<select name="game"><option>現金局</option><option>錦標賽</option></select></label>
         <label>人數<select name="seats"><option>6 人桌</option><option>9 人桌</option><option>單挑</option></select></label>
-        <label>有效籌碼<input name="stack" placeholder="100bb"></label>
+        <label>有效籌碼<select name="stack"><option>100bb</option><option>20bb 以下</option><option>40bb</option><option>60bb</option><option>150bb</option><option>200bb 以上</option><option value="">不確定</option></select></label>
       </div>
       <div class="rv-row">
-        <label>你的位置 *<select name="pos"><option value="">選擇</option><option>UTG</option><option>HJ</option><option>CO</option><option>BTN</option><option>SB</option><option>BB</option><option>其他</option></select></label>
+        <label>你的位置 *<select name="pos"><option value="">選擇</option>${posOpts}</select></label>
         <div class="cf"><span class="cf-label">你的手牌 *</span>${slotsHTML('hand', 2, '你的手牌')}</div>
       </div>
-      <label>對手（位置／類型）<input name="opp" placeholder="BB，常跟注的鬆被動玩家"></label>
-      <label>翻牌前 *<textarea name="pre" rows="2" placeholder="我 BTN 開 2.5bb，BB 3-Bet 到 10bb，我跟注"></textarea></label>
-      <div class="street"><div class="cf"><span class="cf-label">翻牌</span>${slotsHTML('flop', 3, '翻牌')}</div><label>翻牌行動<input name="flop" placeholder="BB 下注 4bb，我跟注"></label></div>
-      <div class="street"><div class="cf"><span class="cf-label">轉牌</span>${slotsHTML('turn', 1, '轉牌')}</div><label>轉牌行動<input name="turn" placeholder="BB 過牌，我下注 12bb，BB 跟注"></label></div>
-      <div class="street"><div class="cf"><span class="cf-label">河牌</span>${slotsHTML('river', 1, '河牌')}</div><label>河牌行動<input name="river" placeholder="BB 全下，我棄牌"></label></div>
-      <label>結果<input name="result" placeholder="棄牌／對手亮 QQ，我贏 40bb"></label>
-      <label>你最想問什麼<input name="q" placeholder="河牌該不該跟？"></label>
+      <div class="rv-row">
+        <label>主要對手位置<select name="oppPos"><option value="">不確定</option>${posOpts}</select></label>
+      </div>
+      <div class="cf"><span class="cf-label">對手類型</span><div data-choice="oppType"></div></div>
+      <div class="street-box"><div class="cf"><span class="cf-label">翻牌前行動 *</span></div><div data-line="pre"></div></div>
+      <div class="street-box"><div class="street"><div class="cf"><span class="cf-label">翻牌</span>${slotsHTML('flop', 3, '翻牌')}</div></div><div data-line="flop"></div></div>
+      <div class="street-box"><div class="street"><div class="cf"><span class="cf-label">轉牌</span>${slotsHTML('turn', 1, '轉牌')}</div></div><div data-line="turn"></div></div>
+      <div class="street-box"><div class="street"><div class="cf"><span class="cf-label">河牌</span>${slotsHTML('river', 1, '河牌')}</div></div><div data-line="river"></div></div>
+      <div class="cf"><span class="cf-label">結果</span><div data-choice="result"></div></div>
+      <label>結果補充（選填）<input name="result" placeholder="例：對手亮 QQ，我贏 40bb"></label>
+      <div class="cf"><span class="cf-label">你最想問什麼</span><div data-choice="q"></div></div>
+      <label>其他問題（選填）<input name="q" placeholder="例：河牌該不該跟？"></label>
       <div class="rv-err" role="alert"></div>
     </div>`;
   mount(card, 'bot');
   const box = card.querySelector('.rv');
   const picker = makeCardPicker(box);
   const get = n => box.querySelector(`[name="${n}"]`).value.trim();
-  const lock = () => { box.querySelectorAll('input,select,textarea').forEach(x => x.disabled = true); picker.disable(); };
+  const oppName = () => get('oppPos') || '對手';
+  const names = { pre: '翻牌前', flop: '翻牌', turn: '轉牌', river: '河牌' };
+  const lines = {};
+  Object.keys(names).forEach(s => lines[s] = makeActionLine(box.querySelector(`[data-line="${s}"]`), s, oppName, names[s]));
+  box.querySelector('[name="oppPos"]').addEventListener('change', () => Object.values(lines).forEach(l => l.rename()));
+  const oppType = makeChoice(box.querySelector('[data-choice="oppType"]'), ['緊（很少進池）', '鬆被動（愛跟注）', '激進（常加注）', '新手', '不清楚']);
+  const result = makeChoice(box.querySelector('[data-choice="result"]'), ['我贏', '我輸', '我中途棄牌', '對手棄牌', '平分']);
+  const qs = makeChoice(box.querySelector('[data-choice="q"]'), ['整手哪裡打錯？', '翻前該不該進池？', '下注尺寸對嗎？', '該不該跟注？', '有沒有更好的詐唬點？'], { multi: true });
+  const lock = () => { box.querySelectorAll('input,select,textarea,button').forEach(x => x.disabled = true); picker.disable(); };
   setInputLocked(true, '填寫上方的牌局…');
   addOptions(card, ['開始復盤', '取消'], (i, btn, opts) => {
     if (i === 1) { lock(); setInputLocked(false); return; }
@@ -1499,29 +1633,32 @@ function openReviewForm() {
       opts.querySelectorAll('button').forEach(x => { x.disabled = false; x.classList.remove('picked'); });
     };
     const n = f => picker.get(f).length;
-    if (!get('pos') || n('hand') < 2 || !get('pre')) return fail('至少要填：位置、兩張手牌、翻牌前的行動。');
+    if (!get('pos') || n('hand') < 2 || !lines.pre.count()) return fail('至少要填：位置、兩張手牌、翻牌前的行動。');
     if (n('flop') && n('flop') < 3) return fail('翻牌要選滿 3 張（或全部留空）。');
     if (n('turn') && n('flop') < 3) return fail('有轉牌的話，翻牌 3 張也要選。');
     if (n('river') && !n('turn')) return fail('有河牌的話，轉牌也要選。');
     lock();
     setInputLocked(false);
     const street = (f, cn) => {
-      const cs = picker.text(f), act = get(f);
+      const cs = picker.text(f), act = lines[f].text();
       return (cs || act) ? `${cn}：${cs || '（牌面不記得）'}${act ? '｜' + act : ''}` : '';
     };
     const hand = picker.text('hand');
-    const lines = [
+    const opp = [get('oppPos'), ...oppType.get()].filter(Boolean).join('，');
+    const res = [...result.get(), prettyCards(get('result'))].filter(Boolean).join('，');
+    const ask = [...qs.get(), get('q')].filter(Boolean).join('／');
+    const out = [
       `遊戲：${get('game')}，${get('seats')}` + (get('stack') ? `，有效籌碼 ${get('stack')}` : ''),
       `我的位置：${get('pos')}，手牌：${hand}`,
-      get('opp') && `對手：${get('opp')}`,
-      `翻牌前：${get('pre')}`,
+      opp && `對手：${opp}`,
+      `翻牌前：${lines.pre.text()}`,
       street('flop', '翻牌'), street('turn', '轉牌'), street('river', '河牌'),
-      get('result') && `結果：${prettyCards(get('result'))}`,
-      get('q') && `我最想問：${get('q')}`
+      res && `結果：${res}`,
+      ask && `我最想問：${ask}`
     ].filter(Boolean);
-    const has = f => n(f) || get(f);
+    const has = f => n(f) || lines[f].count();
     const streets = ['翻牌前', has('flop') && '翻牌', has('turn') && '轉牌', has('river') && '河牌'].filter(Boolean);
-    reviewState = { hand: lines.join('\n'), streets, summary: `${get('pos')} ${hand}` };
+    reviewState = { hand: out.join('\n'), streets, summary: `${get('pos')} ${hand}` };
     reviewStep(0);
   }, { row: true });
 }
