@@ -37,7 +37,7 @@
   --red-suit:#c62828;--blue-suit:#1f63d6;--green-suit:#16833f;--shadow:0 4px 14px rgba(20,40,30,.1);
   color-scheme:light}}
 *{box-sizing:border-box}
-html,body{height:100vh;height:100dvh;margin:0;overflow:hidden}
+html,body{height:100vh;height:100dvh;height:var(--app-h,100dvh);margin:0;overflow:hidden;overscroll-behavior:none}
 body{
   color:var(--text);font:15px/1.7 var(--font);display:flex;flex-direction:column;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
@@ -778,6 +778,32 @@ function md(s) {
   return out;
 }
 function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+/* iPhone 鍵盤：Safari 開鍵盤時會把整頁往上推，收起後常常不推回來，
+   頁面又鎖住捲動，畫面就卡在上面。改成讓 App 高度等於「看得到的區域」，並隨時把頁面捲回頂端。 */
+(() => {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  let raf = 0;
+  const fit = () => {
+    clearTimeout(raf);
+    raf = setTimeout(() => {
+      const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      document.documentElement.style.setProperty('--app-h', Math.round(vv.height) + 'px');
+      if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+        window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+      }
+      if (nearBottom) scrollDown();
+    }, 30);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 300));
+  // 鍵盤收起時（輸入框失焦）再保險一次
+  document.addEventListener('focusout', () => setTimeout(fit, 60));
+  document.addEventListener('focusin', () => setTimeout(fit, 300));
+  fit();
+})();
 // 2. 手機（觸控）上不自動把游標放回輸入框，避免鍵盤一直跳出來蓋住回答
 const hasMouse = window.matchMedia('(pointer:fine)').matches;
 function autoFocus() { if (hasMouse && !t.disabled) t.focus(); }
